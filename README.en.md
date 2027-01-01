@@ -1,16 +1,16 @@
 # VivoTWS · Windows companion for vivo earbuds
 
-[简体中文](README.md) · **English**　｜　[Download the v0.1.2 preview](https://github.com/a904704414/VivoTWS/releases/tag/v0.1.2) · [Report an issue](https://github.com/a904704414/VivoTWS/issues)
+[简体中文](README.md) · **English**　｜　[Download the v0.1.0 preview](https://github.com/a904704414/VivoTWS/releases/tag/v0.1.0) · [Report an issue](https://github.com/a904704414/VivoTWS/issues)
 
 Check both earbuds and the case, switch listening modes, and customize stem gestures for **vivo TWS 4 Hi-Fi** on Windows. The tray panel puts everyday controls one click away. VivoTWS talks to the earbuds over Bluetooth without ADB, a phone relay, or extra Bluetooth drivers.
 
 This is an independent, unofficial project. The app currently uses **Simplified Chinese**. The standalone EXE includes the classic earbud and case images. No separate download or import is needed. Screenshots show offline preview data.
 
-![Device overview showing battery levels, listening modes, audio presets and gaming mode](docs/overview.png)
+![Device overview showing battery levels, listening modes, audio presets and gaming mode](docs/overview-d1f76d9c4b.png)
 
 ## Compatibility
 
-| Component | Tested scope in v0.1.2 |
+| Component | Tested scope in v0.1.0 |
 | --- | --- |
 | Earbuds | vivo TWS 4 Hi-Fi, advertised model ID 128. The standard edition and other IDs are unverified. |
 | PC | Windows 11 x64, .NET Framework 4.8, Bluetooth Classic and BLE |
@@ -19,7 +19,7 @@ This is an independent, unofficial project. The app currently uses **Simplified 
 
 ## Get started
 
-1. [Download VivoTWS.exe](https://github.com/a904704414/VivoTWS/releases/download/v0.1.2/VivoTWS.exe) or [get the ZIP with both guides and the license](https://github.com/a904704414/VivoTWS/releases/download/v0.1.2/VivoTWS-v0.1.2-win-x64.zip). Keep the executable in a permanent folder. This preview is unsigned. Check either file against [SHA256SUMS.txt](https://github.com/a904704414/VivoTWS/releases/download/v0.1.2/SHA256SUMS.txt).
+1. [Download VivoTWS.exe](https://github.com/a904704414/VivoTWS/releases/download/v0.1.0/VivoTWS.exe) or [get the ZIP with both guides and the license](https://github.com/a904704414/VivoTWS/releases/download/v0.1.0/VivoTWS-v0.1.0-win-x64.zip). Keep the executable in a permanent folder. This preview is unsigned. Check either file against [SHA256SUMS.txt](https://github.com/a904704414/VivoTWS/releases/download/v0.1.0/SHA256SUMS.txt).
 2. Pair and connect the earbuds in **Windows Settings → Bluetooth & devices**. Run `VivoTWS.exe` and wait for the first readings. To explore without hardware, select **离线预览** (offline preview) in the lower left.
 3. Open the case to refresh its battery level. A dash means the value is unavailable. If necessary, put both earbuds in the case, close it, and reopen it.
 4. Click the tray icon for quick settings, double-click for the main window, or right-click to exit. Closing the window keeps the app in the tray by default. Sign-in startup is opt-in. Keep the executable in place after enabling it.
@@ -43,7 +43,7 @@ VivoTWS uses the original product images with its own animation timing. The demo
 
 | Case popup · simulated events | Quick settings · single click |
 | :---: | :---: |
-| ![Animated case popup with separate left, case and right battery rings](docs/case.gif) | <img src="docs/quick.png" width="300" alt="Tray panel with battery, sound and volume controls"> |
+| ![Animated case popup with separate left, case and right battery rings](docs/case-2040e18dc7.gif) | <img src="docs/quick-8dd5475780.png" width="300" alt="Tray panel with battery, sound and volume controls"> |
 
 ### Sound and gestures
 
@@ -51,16 +51,16 @@ Choose an EQ preset or spatial scene. Assign double presses, triple presses and 
 
 | DeepX and spatial audio | Stem gestures and swipes |
 | :---: | :---: |
-| ![Sound effects and gaming mode](docs/audio.png) | ![Left and right gesture assignments](docs/gestures.png) |
+| ![Sound effects and gaming mode](docs/audio-785a6ffb39.png) | ![Left and right gesture assignments](docs/gestures-be6d44c17c.png) |
 
 <details>
 <summary>See the four tray menus</summary>
 
 | Noise cancellation | Transparency |
 | :---: | :---: |
-| ![Noise cancellation levels](docs/anc.png) | ![Transparency modes](docs/transparency.png) |
+| ![Noise cancellation levels](docs/anc-dc4b164880.png) | ![Transparency modes](docs/transparency-c723358263.png) |
 | **DeepX** | **Spatial audio** |
-| ![Five EQ presets](docs/deepx.png) | ![Five spatial scenes and off](docs/spatial.png) |
+| ![Five EQ presets](docs/deepx-9428c736cc.png) | ![Five spatial scenes and off](docs/spatial-d7745c225e.png) |
 
 </details>
 
@@ -68,9 +68,9 @@ Choose an EQ preset or spatial scene. Assign double presses, triple presses and 
 
 | Multipoint | Dark mode |
 | :---: | :---: |
-| ![Paired devices in offline preview](docs/multipoint.png) | ![Dark dashboard](docs/dark.png) |
+| ![Paired devices in offline preview](docs/multipoint-32259f0b8f.png) | ![Dark dashboard](docs/dark-9c1cfe37d1.png) |
 | **Startup and background** | **Alerts and appearance** |
-| ![Sign-in and power saving](docs/startup.png) | ![Battery thresholds, popup and theme](docs/alerts.png) |
+| ![Sign-in and power saving](docs/startup-39bf4afdf0.png) | ![Battery thresholds, popup and theme](docs/alerts-2a59a8adab.png) |
 
 **Limitations**　Balanced ANC is experimental. The setting can be read and written, but its acoustic effect is unconfirmed. Gaming latency has not been measured. Voice assistant, translation and call actions have limited testing. Reopen the phone settings page if changes do not appear immediately. Device finding and firmware updates are outside this release.
 
