@@ -60,7 +60,8 @@ partial class Desk
             if (!box)
                 img.RenderTransform = new RotateTransform(j == 0 ? -11 : 11);
             Add(stage, img);
-            Add(panel, stage);
+            if (Artwork.Ready)
+                Add(panel, stage);
             bool hasBle = !preview && ble != null;
             int v = V(Wire.Battery, j), flags = V(Wire.Battery, 3);
             if (hasBle && (j == 2 || v < 0 || v > 100 || bleAt >= rfAt))

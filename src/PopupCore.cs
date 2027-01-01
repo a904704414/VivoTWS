@@ -40,7 +40,13 @@ class Stage : FrameworkElement
     public int[] power = { 255, 255, 255 }; public int flags, bits = 7;
     public Motion lid = new Motion(), left = new Motion(), right = new Motion(), card = new Motion();
     public bool demo; public double now;
-    static BitmapSource[] images = new BitmapSource[2];
+    static BitmapSource[] images
+    {
+        get
+        {
+            return Artwork.Images;
+        }
+    }
     static Brush B(string hex)
     {
         var b = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#" + hex));
@@ -71,12 +77,11 @@ class Stage : FrameworkElement
     static Brush cardFill = new LinearGradientBrush(Color.FromRgb(255, 255, 255), Color.FromRgb(245, 248, 252), 90);
     public static BitmapSource Bud(int n)
     {
-        return images[n];
+        return images == null ? null : images[42 + n];
     }
     public static void Load()
     {
-        images[0] = Artwork.Ear(false);
-        images[1] = Artwork.Ear(true);
+        Artwork.Load();
     }
     public Stage()
     {
@@ -142,10 +147,30 @@ class Stage : FrameworkElement
     {
         double apart = Math.Max(l, r);
         double scale = (.309 - .052 * apart);
+        int idx = (int)Math.Round(openness * 40);
         c.DrawEllipse(shadow, null, new Point(220, 246 - 12 * apart), 99 - 18 * apart, 10);
-        c.PushTransform(new TranslateTransform(220, 175));
-        c.PushTransform(new ScaleTransform(scale * 3.1, scale * 3.1));
-        Artwork.Case(c, openness, l, r);
+        c.PushTransform(new TranslateTransform(220, 173 + 2 * apart));
+        c.PushTransform(new ScaleTransform(scale, scale));
+        c.PushTransform(new TranslateTransform(-720, -330));
+        c.DrawImage(images[idx], new Rect(400, 0, 640, 636));
+        if (openness > .0)
+        {
+            double reveal = Math.Min(1, Math.Max(0, (openness - .43) * 3));
+            for (int side = 0; side < 2; side++)
+            {
+                double p = side == 0 ? l : r;
+                if (p <= 0 || reveal <= 0)
+                    continue;
+                c.PushOpacity(Math.Min(1, p * 4) * reveal);
+                c.PushClip(Geometry.Parse("M483,264 Q458,133 572,131 L868,131 Q982,133 957,264 Z"));
+                c.PushClip(new RectangleGeometry(new Rect(720 + (side == 0 ? -270 : 0), 106, 270, 158)));
+                c.DrawImage(images[41], new Rect(720 - 638 * 1.28, 97 - 486 * 1.28, 1440 * 1.28, 636 * 1.28));
+                c.Pop();
+                c.Pop();
+                c.Pop();
+            }
+        }
+        c.Pop();
         c.Pop();
         c.Pop();
         for (int side = 0; side < 2; side++)
@@ -159,7 +184,7 @@ class Stage : FrameworkElement
             c.DrawEllipse(shadow, null, new Point(x, 228), 32 * p, 5 * p);
             c.PushTransform(new TranslateTransform(x, y));
             c.PushTransform(new RotateTransform(sign * (6 + 23 * (1 - p))));
-            c.DrawImage(images[side], new Rect(-height * 126 / 364, -height / 2, height * 252 / 364, height));
+            c.DrawImage(images[42 + side], new Rect(-height * 126 / 364, -height / 2, height * 252 / 364, height));
             c.Pop();
             c.Pop();
             c.Pop();
@@ -177,16 +202,18 @@ class Stage : FrameworkElement
         c.PushOpacity(p);
         c.PushTransform(new TranslateTransform(0, 65 * (1 - p)));
         c.PushTransform(new ScaleTransform(.92 + .08 * p, .92 + .08 * p, 220, 360));
-        var rect = new Rect(26, 19, 388, 352);
+        double shift = Artwork.Ready ? 0 : 150;
+        var rect = new Rect(26, 19 + shift, 388, 352 - shift);
         for (int j = 1; j <= 22; j++)
         {
             double pad = j * .96;
             var b = new SolidColorBrush(Color.FromArgb((byte)Math.Max(1, 5 - j / 5), 14, 29, 50));
-            c.DrawRoundedRectangle(b, null, new Rect(26 - pad, 29 - pad, 388 + pad * 2, 352 + pad * 2), 32 + pad, 32 + pad);
+            c.DrawRoundedRectangle(b, null, new Rect(26 - pad, 29 + shift - pad, 388 + pad * 2, 352 - shift + pad * 2), 32 + pad, 32 + pad);
         }
         c.DrawRoundedRectangle(cardFill, P(B("220C1C32"), 1), rect, 32, 32);
         c.PushClip(new RectangleGeometry(rect, 32, 32));
         c.DrawEllipse(halo, null, new Point(220, 172), 220, 125);
+        c.PushTransform(new TranslateTransform(0, shift));
         Text(c, "vivo TWS 4 Hi-Fi", 220, 49, 21, ink, true);
         string status = (bits & 4) != 0 ? "充电盒已合盖" : new[] { "双耳已取出", "右耳已取出", "左耳已取出", "双耳在盒内" }[bits & 3];
         Text(c, (demo ? "预览 · " : "") + status, 220, 77, 13, muted, false);
@@ -194,7 +221,9 @@ class Stage : FrameworkElement
         var pen = P(muted, 1.7);
         c.DrawLine(pen, new Point(377, 45), new Point(385, 53));
         c.DrawLine(pen, new Point(377, 53), new Point(385, 45));
-        Product(c, lid.At(time), left.At(time), right.At(time));
+        c.Pop();
+        if (Artwork.Ready)
+            Product(c, lid.At(time), left.At(time), right.At(time));
         for (int i = 0; i < 3; i++)
         {
             int j = new[] { 0, 2, 1 }[i];
@@ -254,20 +283,20 @@ partial class VivoPopup
         using (var root = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\BTHENUM"))
         {
             if (root != null)
-            foreach (string name in root.GetSubKeyNames())
-            {
-                if (!name.StartsWith("Dev_", StringComparison.OrdinalIgnoreCase))
-                    continue;
-                using (var node = root.OpenSubKey(name))
+                foreach (string name in root.GetSubKeyNames())
                 {
-                    foreach (string id in node.GetSubKeyNames())
-                    using (var key = node.OpenSubKey(id))
+                    if (!name.StartsWith("Dev_", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    using (var node = root.OpenSubKey(name))
                     {
-                        if (key != null && (string)key.GetValue("FriendlyName") == "vivo TWS 4 Hi-Fi")
-                            found.Add(name.Substring(4));
+                        foreach (string id in node.GetSubKeyNames())
+                            using (var key = node.OpenSubKey(id))
+                            {
+                                if (key != null && (string)key.GetValue("FriendlyName") == "vivo TWS 4 Hi-Fi")
+                                    found.Add(name.Substring(4));
+                            }
                     }
                 }
-            }
         }
         paired = found.Count == 1 ? new List<string>(found)[0] : "";
     }
@@ -457,8 +486,8 @@ partial class VivoPopup
     void Launch()
     {
         win = new Window { Content = stage, Width = Stage.W, Height = Stage.H, AllowsTransparency = true, WindowStyle = WindowStyle.None, Background = Brushes.Transparent, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, ShowActivated = false, Topmost = true, WindowStartupLocation = WindowStartupLocation.Manual };
-        win.MouseLeftButtonDown += (s, e) => { if ((e.GetPosition(stage) - new Point(381, 49)).Length <= 21) HideCard(); };
-        win.MouseMove += (s, e) => { stage.Cursor = (e.GetPosition(stage) - new Point(381, 49)).Length <= 21 ? Cursors.Hand : Cursors.Arrow; };
+        win.MouseLeftButtonDown += (s, e) => { if ((e.GetPosition(stage) - new Point(381, Artwork.Ready ? 49 : 199)).Length <= 21) HideCard(); };
+        win.MouseMove += (s, e) => { stage.Cursor = (e.GetPosition(stage) - new Point(381, Artwork.Ready ? 49 : 199)).Length <= 21 ? Cursors.Hand : Cursors.Arrow; };
         win.KeyDown += (s, e) => { if (e.Key == Key.Escape) HideCard(); };
         win.Closing += (s, e) => { if (!win.Dispatcher.HasShutdownStarted && !exiting) { e.Cancel = true; HideCard(); } };
         icon = new Forms.NotifyIcon();

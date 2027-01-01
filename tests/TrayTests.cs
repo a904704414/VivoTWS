@@ -12,8 +12,8 @@ partial class Desk
         if (o is T)
             yield return (T)o;
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++)
-        foreach (var x in Walk<T>(VisualTreeHelper.GetChild(o, i)))
-            yield return x;
+            foreach (var x in Walk<T>(VisualTreeHelper.GetChild(o, i)))
+                yield return x;
     }
     static void Assert(bool b, string n)
     {

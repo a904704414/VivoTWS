@@ -16,6 +16,8 @@ class LidTests
     static void CheckRendering()
     {
         Stage.Load();
+        if (Assembly.GetExecutingAssembly().GetManifestResourceStream("classic") != null)
+            Check(Artwork.Ready && Artwork.Images.Length == 45 && Artwork.ClosedCase().PixelWidth == 501, "classic image pack");
         var stage = new Stage { power = new[] { 92, 87, 75 } };
         stage.Update(3, 0);
         stage.Update(0, 1800);

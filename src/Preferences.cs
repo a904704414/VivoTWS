@@ -121,9 +121,9 @@ partial class VivoPopup
         }
         string text = "vivo 耳机助手";
         if (display)
-        for (int i = 0; i < 3; i++)
-        if (levels[i] >= 0 && levels[i] <= 100)
-            text += " · " + new[] { "左", "右", "盒" }[i] + levels[i] + "%";
+            for (int i = 0; i < 3; i++)
+                if (levels[i] >= 0 && levels[i] <= 100)
+                    text += " · " + new[] { "左", "右", "盒" }[i] + levels[i] + "%";
         if (icon.Text != text)
             icon.Text = text;
         if (alert.Length > 0)
@@ -167,8 +167,8 @@ partial class Desk
     {
         dark = theme == 2;
         if (theme == 0)
-        using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
-            dark = ReadNumber(k, "AppsUseLightTheme", 1) == 0;
+            using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+                dark = ReadNumber(k, "AppsUseLightTheme", 1) == 0;
     }
     void PreferenceChanged(object s, UserPreferenceChangedEventArgs e)
     {
@@ -312,7 +312,8 @@ partial class Desk
             Put(Row(a, "低电量提醒", "耳机或充电盒低于或达到阈值时提醒一次"), Choice(new[] { "关闭", "10%", "15%", "20%", "25%", "30%" }, Array.IndexOf(limits, threshold), i => { threshold = limits[i]; Number("LowBattery", threshold); BatteryUpdate(); Render(); }, true), 1);
             var p = Section("开盖弹窗", "\uE8BD");
             Option(p, "开盖时自动显示", "双耳取出 5 秒后或合盖时收起，每轮只显示一次", "Popup", popup.Enabled, b => popup.TogglePopup());
-            Put(Row(p, "预览动画", "使用历史电量演示，不更改耳机设置"), LabelBtn("播放预览", () => popup.PreviewCard()), 1);
+            Put(Row(p, "预览动画", "使用示例电量演示，不更改耳机设置"), LabelBtn("播放预览", () => popup.PreviewCard()), 1);
+            Put(Row(p, "本地素材包", Artwork.Status), LabelBtn("导入 ZIP", ImportArt), 1);
             var style = Section("外观", "\uE790", "8062CE");
             Put(Row(style, "主窗口和快捷面板", "开盖弹窗保留浅色样式"), Choice(new[] { "跟随系统", "浅色", "深色" }, theme, i => { theme = i; Number("Theme", theme); ApplyTheme(); Render(); }, true), 1);
         }

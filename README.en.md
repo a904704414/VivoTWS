@@ -1,16 +1,16 @@
 # VivoTWS · Windows companion for vivo earbuds
 
-[简体中文](README.md) · **English**　｜　[Download the v0.1.1 preview](https://github.com/a904704414/VivoTWS/releases/tag/v0.1.1) · [Report an issue](https://github.com/a904704414/VivoTWS/issues)
+[简体中文](README.md) · **English**　｜　[Download the v0.1.2 preview](https://github.com/a904704414/VivoTWS/releases/tag/v0.1.2) · [Report an issue](https://github.com/a904704414/VivoTWS/issues)
 
 Check both earbuds and the case, switch listening modes, and customize stem gestures for **vivo TWS 4 Hi-Fi** on Windows. The tray panel puts everyday controls one click away. VivoTWS talks to the earbuds over Bluetooth without ADB, a phone relay, or extra Bluetooth drivers.
 
-This is an independent, unofficial project. The app currently uses **Simplified Chinese**. The public build uses original vector illustrations. Screenshots show offline preview data.
+This is an independent, unofficial project. The app currently uses **Simplified Chinese**. The standalone EXE includes the classic earbud and case images. No separate download or import is needed. Screenshots show offline preview data.
 
 ![Device overview showing battery levels, listening modes, audio presets and gaming mode](docs/overview.png)
 
 ## Compatibility
 
-| Component | Tested scope in v0.1.1 |
+| Component | Tested scope in v0.1.2 |
 | --- | --- |
 | Earbuds | vivo TWS 4 Hi-Fi, advertised model ID 128. The standard edition and other IDs are unverified. |
 | PC | Windows 11 x64, .NET Framework 4.8, Bluetooth Classic and BLE |
@@ -19,7 +19,7 @@ This is an independent, unofficial project. The app currently uses **Simplified 
 
 ## Get started
 
-1. [Download VivoTWS.exe](https://github.com/a904704414/VivoTWS/releases/download/v0.1.1/VivoTWS.exe) or [get the ZIP with both guides and the license](https://github.com/a904704414/VivoTWS/releases/download/v0.1.1/VivoTWS-v0.1.1-win-x64.zip). Keep the executable in a permanent folder. This preview is unsigned. Check either file against [SHA256SUMS.txt](https://github.com/a904704414/VivoTWS/releases/download/v0.1.1/SHA256SUMS.txt).
+1. [Download VivoTWS.exe](https://github.com/a904704414/VivoTWS/releases/download/v0.1.2/VivoTWS.exe) or [get the ZIP with both guides and the license](https://github.com/a904704414/VivoTWS/releases/download/v0.1.2/VivoTWS-v0.1.2-win-x64.zip). Keep the executable in a permanent folder. This preview is unsigned. Check either file against [SHA256SUMS.txt](https://github.com/a904704414/VivoTWS/releases/download/v0.1.2/SHA256SUMS.txt).
 2. Pair and connect the earbuds in **Windows Settings → Bluetooth & devices**. Run `VivoTWS.exe` and wait for the first readings. To explore without hardware, select **离线预览** (offline preview) in the lower left.
 3. Open the case to refresh its battery level. A dash means the value is unavailable. If necessary, put both earbuds in the case, close it, and reopen it.
 4. Click the tray icon for quick settings, double-click for the main window, or right-click to exit. Closing the window keeps the app in the tray by default. Sign-in startup is opt-in. Keep the executable in place after enabling it.
@@ -39,7 +39,7 @@ This is an independent, unofficial project. The app currently uses **Simplified 
 
 ### Case popup and tray
 
-The demo runs through opening the lid, taking out each earbud, putting them back and closing the lid. In live mode these transitions follow Bluetooth events. The tray shows the lower available earbud battery percentage.
+VivoTWS uses the original product images with its own animation timing. The demo runs through opening the lid, taking out each earbud, putting them back and closing the lid. In live mode these transitions follow Bluetooth events. The tray shows the lower available earbud battery percentage.
 
 | Case popup · simulated events | Quick settings · single click |
 | :---: | :---: |
@@ -74,6 +74,10 @@ Choose an EQ preset or spatial scene. Assign double presses, triple presses and 
 
 **Limitations**　Balanced ANC is experimental. The setting can be read and written, but its acoustic effect is unconfirmed. Gaming latency has not been measured. Voice assistant, translation and call actions have limited testing. Reopen the phone settings page if changes do not appear immediately. Device finding and firmware updates are outside this release.
 
+### Optional local artwork
+
+The EXE works on its own. To use a compatible local ZIP, open **偏好设置 → 电量与外观 → 导入 ZIP**. Import reads the required images only. WebP input requires a Windows WebP decoder. Imported PNGs are cached in `%LOCALAPPDATA%\VivoTWS\classic-images.zip` and take precedence on the next launch. The settings page also has a popup preview.
+
 ## Privacy and removal
 
 VivoTWS reads local pairing records, matching BLE advertisements and the device list reported by your earbuds. It uses RFCOMM for controls. No account is required and the app does not upload device data. Live changes write to the earbuds. Offline preview simulates earbud and volume controls, while application preferences still persist locally.
@@ -90,8 +94,8 @@ Use 64-bit PowerShell on Windows with the .NET Framework 4.8 Developer Pack and 
 .\build.ps1 -Test
 ```
 
-The build produces `bin\VivoTWS.exe`. Add `-Screenshots` to render previews. The offline tests use synthetic input for protocol handling, popup state, tray controls and preferences. They do not write to earbuds. See the [build script](build.ps1), [Bluetooth implementation](src/Wire.cs) and [tests](tests).
+The build produces `bin\VivoTWS.exe`. Use `-NoAssets` to omit embedded images. Add `-Screenshots` to render previews. The offline tests use synthetic input for protocol handling, popup state, tray controls and preferences. They do not write to earbuds. See the [build script](build.ps1), [Bluetooth implementation](src/Wire.cs) and [tests](tests).
 
 ## License and credits
 
-Released under the [GNU General Public License v3](LICENSE) (GPL-3.0-only). The UI takes inspiration from [wair-pods](https://github.com/Yurcek/wair-pods). This project is unaffiliated with vivo. Product names identify compatible devices. The repository and binary package exclude manufacturer APKs, theme packs and original vendor artwork.
+Released under the [GNU General Public License v3](LICENSE) (GPL-3.0-only). The UI takes inspiration from [wair-pods](https://github.com/Yurcek/wair-pods). This project is unaffiliated with vivo. Product names identify compatible devices. The code is licensed under GPL-3.0-only. The embedded images come from the vivo TWS 4 Hi-Fi classic theme and remain the property of their respective owners. See [artwork notes](assets/README.md).

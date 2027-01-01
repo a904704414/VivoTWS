@@ -1,16 +1,16 @@
 # VivoTWS · vivo 耳机助手
 
-**简体中文** · [English](README.en.md)　｜　[下载 v0.1.1 预览版](https://github.com/a904704414/VivoTWS/releases/tag/v0.1.1) · [反馈问题](https://github.com/a904704414/VivoTWS/issues)
+**简体中文** · [English](README.en.md)　｜　[下载 v0.1.2 预览版](https://github.com/a904704414/VivoTWS/releases/tag/v0.1.2) · [反馈问题](https://github.com/a904704414/VivoTWS/issues)
 
 在 Windows 上查看 **vivo TWS 4 Hi-Fi** 的左右耳电量、切换降噪和音效、设置耳机柄手势。单击托盘图标就能打开快捷面板。应用直接通过本机蓝牙与耳机通信，无需 ADB、手机中转或额外蓝牙驱动。
 
-独立开发的非官方工具。当前界面为简体中文，公开版内置原创矢量插图。截图使用离线预览数据。
+独立开发的非官方工具。当前界面为简体中文，单文件 EXE 已内嵌经典原版耳机和充电盒图片，无需额外下载或导入。截图使用离线预览数据。
 
 ![设备概览，显示左右耳、充电盒、噪声控制和游戏低延时开关](docs/overview.png)
 
 ## 先看兼容性
 
-| 项目 | v0.1.1 验证范围 |
+| 项目 | v0.1.2 验证范围 |
 | --- | --- |
 | 耳机 | vivo TWS 4 Hi-Fi，广播型号 128。标准版、其他配色编号及其他型号未验证 |
 | 电脑 | Windows 11 x64、.NET Framework 4.8、支持经典蓝牙和 BLE 的适配器 |
@@ -19,7 +19,7 @@
 
 ## 快速上手
 
-1. [直接下载 VivoTWS.exe](https://github.com/a904704414/VivoTWS/releases/download/v0.1.1/VivoTWS.exe)，或[下载含双语说明和许可证的 ZIP](https://github.com/a904704414/VivoTWS/releases/download/v0.1.1/VivoTWS-v0.1.1-win-x64.zip)。请将程序放入固定目录。预览版未签名，两种文件均可用 [SHA256SUMS.txt](https://github.com/a904704414/VivoTWS/releases/download/v0.1.1/SHA256SUMS.txt) 核验。
+1. [直接下载 VivoTWS.exe](https://github.com/a904704414/VivoTWS/releases/download/v0.1.2/VivoTWS.exe)，或[下载含双语说明和许可证的 ZIP](https://github.com/a904704414/VivoTWS/releases/download/v0.1.2/VivoTWS-v0.1.2-win-x64.zip)。请将程序放入固定目录。预览版未签名，两种文件均可用 [SHA256SUMS.txt](https://github.com/a904704414/VivoTWS/releases/download/v0.1.2/SHA256SUMS.txt) 核验。
 2. 在 Windows「设置 → 蓝牙和设备」配对耳机并连接。启动 `VivoTWS.exe`，等待读取。没有耳机时可点击左下角「离线预览」。
 3. 开盖后，左右耳和充电盒电量会随广播更新。充电盒没有上报时显示「—」，可以将两耳放回、合盖后再开盖。
 4. 单击托盘图标打开快捷设置，双击打开主窗口，右键可退出。默认关闭窗口后继续在托盘运行。登录自启由用户选择，启用后请勿移动程序。
@@ -39,7 +39,7 @@
 
 ### 开盖弹窗与托盘
 
-下图用演示数据展示开盖、逐只取出、放回和合盖。实际使用时，动画跟随耳机广播变化。托盘图标显示左右耳中较低的有效电量。
+弹窗采用原版产品图片，动画时序由 VivoTWS 编排。下图用演示数据展示开盖、逐只取出、放回和合盖。实际使用时，动画跟随耳机广播变化。托盘图标显示左右耳中较低的有效电量。
 
 | 开盖弹窗 · 模拟取放 | 单击托盘 · 快捷设置 |
 | :---: | :---: |
@@ -74,6 +74,10 @@
 
 **实际使用边界**　均衡降噪为实验项，仅确认参数可读写。游戏低延时尚无实际延迟测量。蓝心小V、翻译和通话动作依赖设备支持，未完整实测。部分更改需重新进入手机设置页才能看到。程序不提供查找耳机或固件升级。
 
+### 可选的本地素材导入
+
+直接运行 EXE 就有经典动画。若要使用已有的兼容 ZIP，在「偏好设置 → 电量与外观 → 导入 ZIP」中选择文件。程序只读取需要的图片，含 WebP 的输入需系统支持 WebP 解码。导入的 PNG 缓存在 `%LOCALAPPDATA%\VivoTWS\classic-images.zip`，下次启动优先加载。可在同一页预览弹窗。
+
 ## 隐私与退出
 
 应用在本机读取 Windows 配对记录、匹配的 BLE 广播和耳机返回的设备列表，通过 RFCOMM 发送设置。无需账号，不上传设备资料。真实模式下更改的设置会写入耳机；离线预览模拟耳机和音量控件，本机偏好仍会保存。
@@ -90,8 +94,8 @@
 .\build.ps1 -Test
 ```
 
-产物位于 `bin\VivoTWS.exe`。添加 `-Screenshots` 可渲染预览。测试覆盖协议编码、弹窗状态、快捷面板和偏好逻辑，使用合成数据。构建与测试不会更改耳机设置。详见 [构建脚本](build.ps1)、[协议实现](src/Wire.cs) 和 [测试](tests)。
+产物位于 `bin\VivoTWS.exe`。加 `-NoAssets` 可编译不内嵌图片的版本。添加 `-Screenshots` 可渲染预览。测试覆盖协议编码、弹窗状态、快捷面板和偏好逻辑，使用合成数据。构建与测试不会更改耳机设置。详见 [构建脚本](build.ps1)、[协议实现](src/Wire.cs) 和 [测试](tests)。
 
 ## 许可与致谢
 
-按 [GNU GPL 第 3 版](LICENSE)（GPL-3.0-only）发布。界面交互参考了 [wair-pods](https://github.com/Yurcek/wair-pods)。本项目与 vivo 无隶属关系，产品名称仅用于说明兼容性。仓库和预编译包不包含厂商 APK、主题包或原始美术资源。
+按 [GNU GPL 第 3 版](LICENSE)（GPL-3.0-only）发布。界面交互参考了 [wair-pods](https://github.com/Yurcek/wair-pods)。本项目与 vivo 无隶属关系，产品名称仅用于说明兼容性。GPL-3.0-only 适用于项目代码。内嵌图片来自 vivo TWS 4 Hi-Fi 经典主题，权利归各自权利人所有。详见[素材说明](assets/README.md)。

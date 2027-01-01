@@ -2,5 +2,5 @@
 using System.Reflection;
 [assembly: AssemblyTitle("VivoTWS")]
 [assembly: AssemblyProduct("VivoTWS")]
-[assembly: AssemblyVersion("0.1.1.0")]
-[assembly: AssemblyInformationalVersion("0.1.1-preview")]
+[assembly: AssemblyVersion("0.1.2.0")]
+[assembly: AssemblyInformationalVersion("0.1.2-preview")]

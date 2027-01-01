@@ -11,3 +11,4 @@ obj/
 *.mp4
 *.key
 .env*
+!/assets/VivoTWS.assets.zip

@@ -118,7 +118,7 @@ partial class Desk
         var b = mat.Transform(new Point(wa.Right, wa.Bottom));
         var pin = mat.Transform(new Point(pt.X, pt.Y));
         fly.Width = Math.Min(414, b.X - a.X);
-        fly.Height = Math.Min(568, b.Y - a.Y);
+        fly.Height = Math.Min(Artwork.Ready ? 568 : 520, b.Y - a.Y);
         double left = pin.X - fly.Width / 2;
         if (pin.X < a.X)
             left = a.X;
@@ -182,11 +182,14 @@ partial class Desk
         {
             bool box = j == 2;
             var unit = Add(g, Stack());
-            var img = Add(unit, new Image { Source = box ? art : Stage.Bud(j), Height = 57, Stretch = Stretch.Uniform, RenderTransformOrigin = new Point(.5, .5) });
-            if (!box)
-                img.RenderTransform = new RotateTransform(j == 0 ? -10 : 10);
-            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
-            Add(unit, new Ellipse { Height = 6, Width = box ? 84 : 43, Fill = new RadialGradientBrush(Color.FromArgb(66, 35, 55, 80), System.Windows.Media.Colors.Transparent), Margin = new Thickness(0, 1, 0, 3) });
+            if (Artwork.Ready)
+            {
+                var img = Add(unit, new Image { Source = box ? art : Stage.Bud(j), Height = 57, Stretch = Stretch.Uniform, RenderTransformOrigin = new Point(.5, .5) });
+                if (!box)
+                    img.RenderTransform = new RotateTransform(j == 0 ? -10 : 10);
+                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+                Add(unit, new Ellipse { Height = 6, Width = box ? 84 : 43, Fill = new RadialGradientBrush(Color.FromArgb(66, 35, 55, 80), System.Windows.Media.Colors.Transparent), Margin = new Thickness(0, 1, 0, 3) });
+            }
             bool fromBle = !preview && ble != null;
             int v = V(Wire.Battery, j), flag = V(Wire.Battery, 3);
             if (fromBle && (box || v < 0 || v > 100 || bleAt >= rfAt))
