@@ -94,5 +94,6 @@ static class Artwork
         c.DrawLine(new Pen(Metal(true, "455D80", "C6DAF4", "425777"), 1.7), new Point(-86, -19), new Point(86, -19));
         Oval(c, Fill("205D59"), 0, -4, 4, 4);
         Oval(c, Fill("67FFC0"), 0, -4, 2.3, 2.3);
+        c.Pop();
     }
 }

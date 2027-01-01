@@ -2,6 +2,9 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 class LidTests
 {
     static void Check(bool ok, string label)
@@ -10,9 +13,32 @@ class LidTests
             throw new Exception(label);
         Console.WriteLine("PASS " + label);
     }
+    static void CheckRendering()
+    {
+        Stage.Load();
+        var stage = new Stage { power = new[] { 92, 87, 75 } };
+        stage.Update(3, 0);
+        stage.Update(0, 1800);
+        var visual = new DrawingVisual();
+        using (var context = visual.RenderOpen())
+            stage.Draw(context, 3000);
+        var image = new RenderTargetBitmap(Stage.W, Stage.H, 96, 96, PixelFormats.Pbgra32);
+        image.Render(visual);
+        foreach (int center in new[] { 114, 220, 326 })
+        {
+            var pixels = new byte[48 * 48 * 4];
+            image.CopyPixels(new Int32Rect(center - 24, 266, 48, 48), pixels, 48 * 4, 0);
+            int green = 0;
+            for (int j = 0; j < pixels.Length; j += 4)
+                if (pixels[j + 1] > pixels[j + 2] + 50 && pixels[j + 1] > pixels[j] + 20)
+                    green++;
+            Check(green > 80, "battery ring at " + center);
+        }
+    }
     [STAThread]
     public static void Main()
     {
+        CheckRendering();
         var s = new LidSession();
         Check(!s.Update(0, 0) && !s.Update(0, 18000) && !s.Update(0, 36000), "out on startup and gaps");
         Check(!s.Update(7, 37000) && s.Update(3, 38000), "real open");

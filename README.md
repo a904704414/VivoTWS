@@ -1,6 +1,6 @@
 # VivoTWS · vivo 耳机助手
 
-**简体中文** · [English](README.en.md)　｜　[下载 v0.1.0 预览版](https://github.com/a904704414/VivoTWS/releases/tag/v0.1.0) · [反馈问题](https://github.com/a904704414/VivoTWS/issues)
+**简体中文** · [English](README.en.md)　｜　[下载 v0.1.1 预览版](https://github.com/a904704414/VivoTWS/releases/tag/v0.1.1) · [反馈问题](https://github.com/a904704414/VivoTWS/issues)
 
 在 Windows 上查看 **vivo TWS 4 Hi-Fi** 的左右耳电量、切换降噪和音效、设置耳机柄手势。单击托盘图标就能打开快捷面板。应用直接通过本机蓝牙与耳机通信，无需 ADB、手机中转或额外蓝牙驱动。
 
@@ -10,7 +10,7 @@
 
 ## 先看兼容性
 
-| 项目 | v0.1.0 验证范围 |
+| 项目 | v0.1.1 验证范围 |
 | --- | --- |
 | 耳机 | vivo TWS 4 Hi-Fi，广播型号 128。标准版、其他配色编号及其他型号未验证 |
 | 电脑 | Windows 11 x64、.NET Framework 4.8、支持经典蓝牙和 BLE 的适配器 |
@@ -19,7 +19,7 @@
 
 ## 快速上手
 
-1. 从 [Releases](https://github.com/a904704414/VivoTWS/releases/tag/v0.1.0) 下载 `VivoTWS-v0.1.0-win-x64.zip`，解压到固定目录。预览版未签名，可用同页的 `SHA256SUMS.txt` 核对下载文件。
+1. [直接下载 VivoTWS.exe](https://github.com/a904704414/VivoTWS/releases/download/v0.1.1/VivoTWS.exe)，或[下载含双语说明和许可证的 ZIP](https://github.com/a904704414/VivoTWS/releases/download/v0.1.1/VivoTWS-v0.1.1-win-x64.zip)。请将程序放入固定目录。预览版未签名，两种文件均可用 [SHA256SUMS.txt](https://github.com/a904704414/VivoTWS/releases/download/v0.1.1/SHA256SUMS.txt) 核验。
 2. 在 Windows「设置 → 蓝牙和设备」配对耳机并连接。启动 `VivoTWS.exe`，等待读取。没有耳机时可点击左下角「离线预览」。
 3. 开盖后，左右耳和充电盒电量会随广播更新。充电盒没有上报时显示「—」，可以将两耳放回、合盖后再开盖。
 4. 单击托盘图标打开快捷设置，双击打开主窗口，右键可退出。默认关闭窗口后继续在托盘运行。登录自启由用户选择，启用后请勿移动程序。
@@ -35,7 +35,42 @@
 | 双连接管理 | 查看连接状态、切换双连接、管理受支持的手机。关闭双连接会断开手机 |
 | 偏好设置 | 开盖弹窗、托盘电量、低电量提醒、登录自启、后台节能、浅色与深色外观 |
 
-[快捷面板](docs/quick.png) · [手势设置](docs/gestures.png) · [深色界面](docs/dark.png)
+## 界面与操作
+
+### 开盖弹窗与托盘
+
+下图用演示数据展示开盖、逐只取出、放回和合盖。实际使用时，动画跟随耳机广播变化。托盘图标显示左右耳中较低的有效电量。
+
+| 开盖弹窗 · 模拟取放 | 单击托盘 · 快捷设置 |
+| :---: | :---: |
+| ![开盖、左右耳取放、合盖与三路电量](docs/case.gif) | <img src="docs/quick.png" width="300" alt="托盘快捷面板，包含音效、降噪和音量控制"> |
+
+### 声音与手势
+
+可在声音效果页切换 DeepX 预设和空间场景。快捷操作页将左右耳并排列出，方便分别设置捏两下、捏三下和长按。
+
+| DeepX 与空间音效 | 左右耳手势和滑动 |
+| :---: | :---: |
+| ![声音效果和游戏低延时](docs/audio.png) | ![左右耳快捷操作设置](docs/gestures.png) |
+
+<details>
+<summary>展开查看四个托盘子菜单</summary>
+
+| 降噪效果 | 通透效果 |
+| :---: | :---: |
+| ![降噪强度和深度场景](docs/anc.png) | ![标准通透和人声增强](docs/transparency.png) |
+| **DeepX 音效** | **3D 全景音频** |
+| ![五种音效预设](docs/deepx.png) | ![五种空间场景和关闭选项](docs/spatial.png) |
+
+</details>
+
+### 连接与偏好设置
+
+| 双连接管理 | 深色界面 |
+| :---: | :---: |
+| ![离线预览中的配对设备列表](docs/multipoint.png) | ![深色设备概览](docs/dark.png) |
+| **启动与后台** | **电量与外观** |
+| ![登录自启、唤醒和后台节能](docs/startup.png) | ![低电量提醒、开盖弹窗和外观](docs/alerts.png) |
 
 **实际使用边界**　均衡降噪为实验项，仅确认参数可读写。游戏低延时尚无实际延迟测量。蓝心小V、翻译和通话动作依赖设备支持，未完整实测。部分更改需重新进入手机设置页才能看到。程序不提供查找耳机或固件升级。
 
