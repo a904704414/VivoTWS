@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.log
+*.zip
+*.exe
+*.pdb
+*.apk
+*.mp4
+*.key
+.env*
