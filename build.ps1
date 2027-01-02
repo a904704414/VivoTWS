@@ -1,7 +1,19 @@
-﻿param([switch]$Test,[switch]$Screenshots,[switch]$NoAssets)
+﻿param([switch]$Test,[switch]$Screenshots,[switch]$NoAssets,[switch]$Installer,[string]$IsccPath)
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
+ if($Installer){
+  if($NoAssets){throw 'The release installer requires the embedded classic artwork.'}
+  if(!$IsccPath){
+   $compiler=Get-Command ISCC.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+   if($compiler){$IsccPath=$compiler.Source}
+   else{
+    $IsccPath=@((Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),(Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe')) |
+      Where-Object {Test-Path -LiteralPath $_ -PathType Leaf} | Select-Object -First 1
+   }
+  }
+  if(!$IsccPath -or !(Test-Path -LiteralPath $IsccPath -PathType Leaf)){throw 'Install Inno Setup 6.7.4 or provide -IsccPath.'}
+ }
  $null=New-Item -ItemType Directory -Force bin
  $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
  $facades=Join-Path ${env:ProgramFiles(x86)} 'Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8\Facades'
@@ -31,5 +43,10 @@ try {
  if($Screenshots){
   $proc=Start-Process .\bin\VivoTWS.exe -ArgumentList proof -WindowStyle Hidden -PassThru -Wait
   if($proc.ExitCode){throw 'Preview failed. Check bin/error.txt.'}
+ }
+ if($Installer){
+  & $IsccPath (Join-Path $PSScriptRoot 'installer\VivoTWS.iss')
+  if($LASTEXITCODE){throw 'Installer compilation failed'}
+  Get-FileHash -LiteralPath 'bin\VivoTWS-Setup.exe' -Algorithm SHA256
  }
 }finally{Pop-Location}
