@@ -57,9 +57,7 @@ partial class Desk
     public void ValidateTray()
     {
         var order = typeof(Vol).GetMethods().OrderBy(m => m.MetadataToken).Select(m => m.Name).ToArray();
-        Assert(order.Length >= 7 && order[4] == "SetMasterVolumeLevelScalar" &&
-            order[5] == "GetMasterVolumeLevel" && order[6] == "GetMasterVolumeLevelScalar",
-            "Core Audio scalar slots");
+        Assert(order.Length >= 7 && order[4] == "SetMasterVolumeLevelScalar" && order[5] == "GetMasterVolumeLevel" && order[6] == "GetMasterVolumeLevelScalar", "Core Audio scalar slots");
         InitDemo();
         preview = true;
         pane = 0;
@@ -251,6 +249,120 @@ partial class VivoPopup
         Feed(23);
         Pump(1090);
         Check(!shown && !timer.IsEnabled, "close animation");
+        foreach (int side in new[]
+        {
+            1,
+            2
+        })
+        {
+            Feed(19);
+            Pump(160);
+            Feed(19);
+            Pump(400);
+            Feed((byte)(16 | side));
+            Pump(240);
+            Feed((byte)(16 | side));
+            int token = probe.Epoch;
+            int rf = side == 1 ? 0x19 : 0x26;
+            Check(probeTimer.IsEnabled && probe.Side == side, "watch single " + side);
+            ReceiveLid(token, rf);
+            Pump(150);
+            Feed(19);
+            ReceiveLid(token, rf);
+            Check(!closing && !probeTimer.IsEnabled, "return cancels pending close " + side);
+            Pump(230);
+            Feed(19);
+            Feed((byte)(16 | side));
+            Pump(240);
+            Feed((byte)(16 | side));
+            token = probe.Epoch;
+            if (side == 2)
+                Feed(22);
+            ReceiveLid(token, rf);
+            Pump(160);
+            ReceiveLid(token, rf);
+            var moving = side == 1 ? stage.right : stage.left;
+            Check(closing && stable == (side | 4) && !probeTimer.IsEnabled, "RF closes without BLE confirmation " + side);
+            Check(stage.bits == side && queuedClose == stable && stage.lid.b == 1 && closeAt >= moving.t + moving.d, "RF waits for movement " + side);
+            Feed((byte)(16 | side));
+            Pump(180);
+            Feed((byte)(16 | side));
+            Check(closing && stable == (side | 4), "late BLE tail filtered " + side);
+            Pump(410);
+            Check(stage.bits == stable && queuedClose == -1 && stage.lid.t >= moving.t + moving.d, "RF lid follows movement " + side);
+            Pump(1050);
+            Check(!shown && !win.IsVisible, "RF animation ends " + side);
+        }
+
+        foreach (int side in new[]
+        {
+            2,
+            1
+        })
+        {
+            Feed(19);
+            Pump(170);
+            Feed(19);
+            Pump(830);
+            Feed((byte)(16 | side));
+            Pump(90);
+            Feed((byte)(4 | side));
+            Pump(90);
+            Feed((byte)(4 | side));
+            var moving = side == 1 ? stage.right : stage.left;
+            var docked = side == 1 ? stage.left : stage.right;
+            Check(stable == (side | 4) && queuedClose == stable && stage.bits == side && stage.lid.b == 1, "single frame before BLE close " + side);
+            Check(moving.b == 1 && docked.b == 0 && closeAt > moving.t + moving.d, "only removed side moves " + side);
+            double started = moving.t;
+            Pump(175);
+            Feed((byte)(4 | side));
+            Check(moving.t == started && moving.At(stage.now) > 0 && stage.lid.b == 1, "no duplicate exit motion " + side);
+            Pump(470);
+            Check(stage.bits == stable && stage.lid.b == 0 && stage.lid.t > moving.t + moving.d, "BLE closes after removal " + side);
+            Pump(1020);
+            Check(!shown && !timer.IsEnabled, "BLE sequential animation ends " + side);
+        }
+
+        Feed(19);
+        Pump(160);
+        Feed(19);
+        Pump(480);
+        Feed(18);
+        Feed(22);
+        Pump(90);
+        Feed(22);
+        Check(queuedClose == 6, "queued before rapid reopen");
+        Feed(19);
+        Pump(170);
+        Feed(19);
+        Pump(670);
+        Check(queuedClose < 0 && shown && !closing && stage.bits == 3, "rapid reopen cancels queued close");
+        Feed(23);
+        Pump(90);
+        Feed(23);
+        Check(queuedClose < 0 && stage.bits == 7, "both docked closes immediately");
+        Pump(1040);
+        Feed(19);
+        Pump(170);
+        Feed(19);
+        Pump(370);
+        Feed(17);
+        Pump(260);
+        Feed(17);
+        BeginIdleFade();
+        session.Dismiss();
+        win.Hide();
+        shown = false;
+        last = clock.Elapsed.TotalMilliseconds - 10000;
+        Feed(17);
+        Pump(155);
+        Feed(17);
+        Check(!shown, "silence alone never reopens");
+        Feed(19);
+        Pump(250);
+        Feed(19);
+        Check(shown && stable == 3, "return after missed single close");
+        HideCard();
         win.Close();
     }
 }

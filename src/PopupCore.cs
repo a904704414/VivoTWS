@@ -93,7 +93,6 @@ partial class Stage : FrameworkElement
         return Artwork.Ready ? images[42 + n] : null;
     }
 
-
     public Stage()
     {
         Width = W;
@@ -319,10 +318,43 @@ partial class VivoPopup
         FinishPopup();
     }
 
+    int queuedClose = -1;
+    double closeAt;
     void Animate(int value, double t)
     {
+        queuedClose = -1;
         if ((value & 4) == 0)
             Display();
+        // Both BLE and RFCOMM closures carry the final dock mask. Commit the
+        // radio state immediately, but finish any missing removal on screen first.
+        if (!stage.demo && shown && !closing && (value & 4) != 0 && (value & 3) != 3)
+        {
+            int docked = value & 3;
+            bool missing = (stage.bits & ~docked & 3) != 0;
+            if (missing)
+            {
+                // Avoid hiding the entire exit motion behind a lid still opening.
+                double visibleAt = stage.lid.t + stage.lid.d * .5;
+                stage.Update(docked, Math.Max(t, visibleAt));
+            }
+
+            double finish = t;
+            if ((docked & 1) == 0)
+                finish = Math.Max(finish, stage.left.t + stage.left.d);
+            if ((docked & 2) == 0)
+                finish = Math.Max(finish, stage.right.t + stage.right.d);
+            if (finish > t)
+            {
+                queuedClose = value;
+                closeAt = finish + 65;
+                closing = true;
+                timer.Interval = TimeSpan.FromMilliseconds(15);
+                until = closeAt + 900;
+                timer.Start();
+                return;
+            }
+        }
+
         timer.Start();
         stage.Update(value, t);
         timer.Interval = TimeSpan.FromMilliseconds(15);
@@ -342,6 +374,7 @@ partial class VivoPopup
     double moveDue, openingUntil;
     public VivoPopup()
     {
+        probeTimer.Tick += (sender, args) => PollCase();
         debounce.Tick += (sender, args) => FinishMove(clock.Elapsed.TotalMilliseconds);
     }
 
@@ -375,6 +408,8 @@ partial class VivoPopup
             FinishMove(moveDue);
         int s = b[8] & 7;
         double gap = t - last;
+        if (FilterLidPacket(s, t, gap))
+            return;
         bool closed = (s & 4) != 0;
         if (pendingMove != null && (candidate != s || gap > 12000))
             CancelMove();
@@ -413,6 +448,7 @@ partial class VivoPopup
             protectUntil = 0;
         if (candidate != s)
         {
+            WatchSide(s, t, false);
             candidate = s;
             candidateTime = t;
             confirmed = 1;
@@ -475,6 +511,12 @@ partial class VivoPopup
         bool start = session.Update(s, t);
         if (!Enabled)
             return;
+        if (start)
+        {
+            expiredSide = 0;
+            returnDeadline = 0;
+        }
+
         if (previewAt >= 0 && start)
         {
             HideCard();
@@ -511,12 +553,16 @@ partial class VivoPopup
 
         if (start || (change && shown && !closing))
             Animate(s, t);
+        if (change || start)
+            WatchSide(s, t, true);
         if (powerChange && shown)
             stage.InvalidateVisual();
     }
 
     void HideCard()
     {
+        CancelProbe();
+        queuedClose = -1;
         timer.Interval = TimeSpan.FromMilliseconds(250);
         if (previewAt < 0 && (stable & 4) == 0)
             session.Dismiss();
@@ -574,9 +620,12 @@ partial class VivoPopup
 
         if (!shown)
             return;
+        if (queuedClose >= 0 && t >= closeAt)
+            Animate(queuedClose, t);
         if (!stage.demo && !closing && ((session.Expired(t) && pendingMove == null) || t - last > 12000))
         {
             timer.Interval = TimeSpan.FromMilliseconds(15);
+            BeginIdleFade();
             session.Dismiss();
             stage.card.To(0, t, 320);
             closing = true;

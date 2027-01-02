@@ -9,6 +9,34 @@ using System.Windows.Threading;
 
 class LidTests
 {
+    static void ProbeCases()
+    {
+        foreach (int s in new[]
+        {
+            1,
+            2
+        })
+        {
+            int lid = s | (s << 4), worn = s == 1 ? 8 : 4;
+            var e = new LidEvidence();
+            e.Start(s, 0);
+            int ticket = e.Epoch;
+            Check(!e.Accept(ticket, s | worn, 10) && !e.Accept(ticket, s | worn, 340), "wear only " + s);
+            Check(!e.Accept(ticket, lid, 420) && !e.Accept(ticket, lid, 490), "no duplicate frame " + s);
+            Check(!e.Accept(ticket, s, 540) && !e.Accept(ticket, lid | worn, 800), "open resets evidence " + s);
+            Check(e.Accept(ticket, lid, 1100), "closed plus wear " + s);
+            e.Start(3 - s, 1200);
+            Check(!e.Accept(ticket, lid, 1300) && !e.Accept(e.Epoch, lid, 1500) && !e.Accept(e.Epoch, lid, 1800), "switched side " + s);
+            e.Start(s, 2000);
+            Check(!e.Accept(e.Epoch, lid, 2200) && !e.Accept(e.Epoch, lid, 3100), "old sample " + s);
+            Check(!e.Accept(e.Epoch, -1, 3300) && !e.Accept(e.Epoch, lid, 3450), "timeout clears " + s);
+            Check(!e.Accept(e.Epoch, 255, 3500) && !e.Accept(e.Epoch, 51, 3800), "invalid and both " + s);
+            Check(!e.Accept(e.Epoch, lid, 6800) && !e.Accept(e.Epoch, lid, 7000), "5s cutoff " + s);
+            e.Reset();
+            Check(!e.Active(3500) && !e.Accept(ticket, lid, 3600), "cancelled " + s);
+        }
+    }
+
     static string Replay(params int[] samples)
     {
         var target = new VivoPopup();
@@ -86,6 +114,7 @@ class LidTests
     public static void Main()
     {
         CheckRendering();
+        ProbeCases();
         Check(Replay(0, 3, 250, 3, 3000, 18, 3120, 18, 3500, 19) == "open state=3 state=2", "two frames suffice without third");
         Check(Replay(0, 3, 250, 3, 3000, 18, 3120, 18, 3190, 19, 3600, 19) == "open state=3", "reverse before deadline");
         Check(Replay(0, 3, 250, 3, 3000, 18, 3120, 18, 3190, 23, 3300, 23) == "open state=3 state=7", "close cancels move");

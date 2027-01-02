@@ -423,7 +423,7 @@ partial class Desk
                 Render();
             }, true), 1);
             var p = Section("开盖弹窗", "\uE8BD");
-            Option(p, "开盖时自动显示", "取出或放回任一耳机后 5 秒收起，合盖立即收起，每轮只显示一次", "Popup", popup.Enabled, b => popup.TogglePopup());
+            Option(p, "开盖时自动显示", "取出或放回任一耳机后 5 秒收起，合盖时先完成取耳动画再收起，每轮只显示一次", "Popup", popup.Enabled, b => popup.TogglePopup());
             Put(Row(p, "预览动画", "使用历史电量演示，不更改耳机设置"), LabelBtn("播放预览", () => popup.PreviewCard()), 1);
             Put(Row(p, "本地素材包", Artwork.Status), LabelBtn("导入 ZIP", ImportArt), 1);
             var style = Section("外观", "\uE790", "8062CE");

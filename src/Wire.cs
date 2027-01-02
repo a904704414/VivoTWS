@@ -300,11 +300,16 @@ class Wire : IDisposable
 
     byte[] Query(int key)
     {
+        return QueryWithin(key, 1250);
+    }
+
+    byte[] QueryWithin(int key, int timeout)
+    {
         Send(key, null);
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        while (sw.ElapsedMilliseconds < 1250)
+        while (sw.ElapsedMilliseconds < timeout)
         {
-            var f = Frame(1250 - (int)sw.ElapsedMilliseconds);
+            var f = Frame(timeout - (int)sw.ElapsedMilliseconds);
             if (f == null)
                 break;
             int code;
@@ -314,6 +319,52 @@ class Wire : IDisposable
         }
 
         return null;
+    }
+
+    // Serialized on the existing RFCOMM worker. Only solicited, recent reads
+    // can supplement the popup. Never take a write job's place in the queue.
+    sealed class LidRead
+    {
+        public int epoch;
+        public readonly Stopwatch age = Stopwatch.StartNew();
+    }
+
+    LidRead lidRead;
+    public Action<int, int> LidReply;
+    public void RequestLid(int epoch)
+    {
+        if (epoch == 0)
+        {
+            Interlocked.Exchange(ref lidRead, null);
+            return;
+        }
+
+        if (!live || ended || reset)
+            return;
+        if (Interlocked.CompareExchange(ref lidRead, new LidRead { epoch = epoch }, null) == null)
+            signal.Set();
+    }
+
+    void CheckLid()
+    {
+        var req = Interlocked.CompareExchange(ref lidRead, null, null);
+        if (req == null)
+            return;
+        // Handle already buffered notifications before issuing a fresh read.
+        for (int i = 0; i < 12 && req.age.ElapsedMilliseconds < 180; i++)
+        {
+            var f = Frame(1);
+            if (f == null)
+                break;
+            int key;
+            Parse(f, out key);
+        }
+
+        byte[] data = null;
+        if (req.age.ElapsedMilliseconds < 180 && req == lidRead && !reset && !ended)
+            data = QueryWithin(Wear, 410);
+        if (Interlocked.CompareExchange(ref lidRead, null, req) == req && !reset && LidReply != null)
+            LidReply(req.epoch, data == null || req.age.ElapsedMilliseconds > 500 ? -1 : data[0]);
     }
 
     public static byte[] BuildValue(int key, byte[] old, int slot, int val)
@@ -480,6 +531,7 @@ class Wire : IDisposable
         {
             if (ended)
                 return;
+            CheckLid();
             if (Query(k) != null)
                 read++;
             else
@@ -492,6 +544,7 @@ class Wire : IDisposable
 
     void Close()
     {
+        RequestLid(0);
         live = false;
         try
         {
@@ -573,6 +626,7 @@ class Wire : IDisposable
                         int request = Interlocked.Exchange(ref syncRequested, 0);
                         if (request != 0)
                             Sync(request == 2);
+                        CheckLid();
                         if (lastPoll.ElapsedMilliseconds >= Gap(foreground, eco))
                         {
                             int k = eco && !foreground ? Battery : Fields[index++ % Fields.Length];

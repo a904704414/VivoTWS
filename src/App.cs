@@ -35,6 +35,7 @@ partial class VivoPopup
     {
         try
         {
+            CancelProbe();
             CancelMove();
             candidate = -1;
             confirmed = 0;

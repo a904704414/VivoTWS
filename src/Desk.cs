@@ -379,6 +379,7 @@ partial class Desk : Pane
             if (WindowState != WindowState.Minimized)
                 refresh = true;
         };
+        wire.LidReply = (epoch, value) => Ui(() => popup.ReceiveLid(epoch, value));
         wire.Changed = (k, v) => Ui(() =>
         {
             if (k == Wire.Battery)
@@ -393,6 +394,7 @@ partial class Desk : Pane
         });
         wire.Link = (ok, txt) => Ui(() =>
         {
+            popup.ControlLink(ok);
             if (!ok)
                 actual.Clear();
             if (ok != online || txt != status)

@@ -1,6 +1,6 @@
 # VivoTWS · vivo Earbuds Assistant
 
-[简体中文](README.md) · **English**　|　[Get the v0.2.1 preview](https://github.com/a904704414/VivoTWS/releases/tag/v0.2.1) · [Report an issue](https://github.com/a904704414/VivoTWS/issues)
+[简体中文](README.md) · **English**　|　[Get the v0.2.2 preview](https://github.com/a904704414/VivoTWS/releases/tag/v0.2.2) · [Report an issue](https://github.com/a904704414/VivoTWS/issues)
 
 Control **vivo TWS 4 Hi-Fi** earbuds directly from Windows. Open the case to check three battery levels, click the tray icon to change noise control, or adjust DeepX and spatial audio while you listen. VivoTWS uses the built-in Windows Bluetooth drivers and needs no phone or ADB. The app interface is in Simplified Chinese.
 
@@ -8,19 +8,25 @@ Control **vivo TWS 4 Hi-Fi** earbuds directly from Windows. Open the case to che
 
 ## Get started
 
-1. Download **[VivoTWS-Setup.exe](https://github.com/a904704414/VivoTWS/releases/download/v0.2.1/VivoTWS-Setup.exe)**. The installer is unsigned. Check its SHA-256 on the [release page](https://github.com/a904704414/VivoTWS/releases/tag/v0.2.1). Classic artwork is included.
+1. Download **[VivoTWS-Setup.exe](https://github.com/a904704414/VivoTWS/releases/download/v0.2.2/VivoTWS-Setup.exe)**. The installer is unsigned. Check its SHA-256 on the [release page](https://github.com/a904704414/VivoTWS/releases/tag/v0.2.2). Classic artwork is included.
 2. Run the installer and approve the administrator prompt. The default location is `C:\Program Files\VivoTWS`. Setup adds a Start menu shortcut and offers a desktop shortcut and automatic startup at sign-in as optional tasks. Launch VivoTWS from Start.
 3. Pair and connect your earbuds in Windows Bluetooth settings. Keep the name `vivo TWS 4 Hi-Fi`. Select **离线预览** (Offline preview) to try the controls without earbuds. Earbud and volume changes are simulated in preview. App preferences still apply to your PC.
 
 **Moving from the portable build**　If sign-in startup was enabled, disable it in the old app before exiting from the tray. You can re-enable it during the first installation. Setup preserves other preferences and leaves your portable files in place. For future upgrades, exit from the tray and run the new installer.
 
-## Volume controls fixed in v0.2.1
+## v0.2.2 · Case detection and removal animation
+
+- **Two ways to detect a closed lid.** While the popup is visible with one earbud in the case, VivoTWS briefly queries the earbuds over the Bluetooth control channel. Two matching replies can confirm closure if the BLE advertisement was missed. Wearing an earbud alone does not trigger a close.
+- **Removal before closure.** If you close the lid immediately after removing an earbud, the confirmed dock state tells VivoTWS which removal to show or finish first. Reopening the case cancels a queued closing animation.
+- **Five-second fallback.** If neither channel confirms closure, the popup still times out five seconds after a confirmed movement. Silence alone does not signal a closed lid. Empty-case lid changes remain unreliable when both earbuds are out.
+
+## Volume controls
 
 The main window and quick panel could display the volume without changing it. With vivo TWS 4 Hi-Fi selected as the Windows default playback device, you can now use the plus and minus buttons, drag the slider or scroll over the volume control. If you see **选择耳机输出** (Select earbud output), check your default playback device.
 
 ## Case popup and quick settings
 
-**Case popup.** The popup appears above the taskbar in the lower right of the monitor under the pointer. Taking out or returning either earbud restarts a five-second timer. Closing the lid starts the closing animation immediately. Dismissing the popup keeps it hidden until the next opening. A dash means the case has not reported a valid level. Try putting the earbuds back and reopening the lid.
+**Case popup.** The popup appears above the taskbar in the lower right of the monitor under the pointer. Taking out or returning either earbud restarts a five-second timer. Once closure is confirmed, the lid animation starts as soon as any pending removal finishes. Dismissing the popup keeps it hidden until the next opening. A dash means the case has not reported a valid level. Try putting the earbuds back and reopening the lid.
 
 **Quick settings.** Single-click the tray icon for a temporary panel that dismisses on an outside click. Use **快捷设置** at the top right of the main window to keep the panel open. Double-click the tray icon for the main window or right-click to exit.
 
@@ -28,7 +34,7 @@ The main window and quick panel could display the volume without changing it. Wi
 | :---: | :---: |
 | ![Lid opening, removal and return of each earbud](docs/case-e6e6932428.gif) | <img src="docs/quick-1eefd56b9c.png" width="300" alt="Noise control, sound presets and volume"> |
 
-Choose **预览开盖** to play the demo. Click the battery rings during the demo to simulate removing or returning earbuds and closing the lid. In normal use, Bluetooth advertisements drive the animation. These screenshots and the animation use sample data and a simulated backdrop. Glass effects depend on your desktop and Windows settings.
+Choose **预览开盖** to play the demo. Click the battery rings during the demo to simulate removing or returning earbuds and closing the lid. During normal use, Bluetooth advertisements and short status checks drive the animation. These screenshots and the animation use sample data and a simulated backdrop. Glass effects depend on your desktop and Windows settings.
 
 ### Sound and gestures
 
@@ -84,7 +90,7 @@ Use 64-bit PowerShell on Windows x64 with the .NET Framework 4.8 Developer Pack 
 .\build.ps1 -Test -Screenshots
 ```
 
-The command produces `bin\VivoTWS.exe` and offline screenshots. Tests use synthetic data and briefly display windows. Pass `-NoAssets` to omit the embedded artwork. See the [build script](build.ps1), [protocol implementation](https://github.com/a904704414/VivoTWS/blob/v0.2.1/src/Wire.cs) and [tests](https://github.com/a904704414/VivoTWS/tree/v0.2.1/tests).
+The command produces `bin\VivoTWS.exe` and offline screenshots. Tests use synthetic data and briefly display windows. Pass `-NoAssets` to omit the embedded artwork. See the [build script](build.ps1), [protocol implementation](https://github.com/a904704414/VivoTWS/blob/v0.2.2/src/Wire.cs) and [tests](https://github.com/a904704414/VivoTWS/tree/v0.2.2/tests).
 
 To build the installer, use [Inno Setup 6.7.3](https://github.com/jrsoftware/issrc/releases/tag/is-6_7_3) and the [setup script](installer/VivoTWS.iss). The following command builds the app and creates `bin\VivoTWS-Setup.exe` without installing it. Add `-IsccPath 'path\to\ISCC.exe'` for a custom compiler location.
 
