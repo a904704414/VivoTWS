@@ -56,6 +56,10 @@ partial class Desk
 
     public void ValidateTray()
     {
+        var order = typeof(Vol).GetMethods().OrderBy(m => m.MetadataToken).Select(m => m.Name).ToArray();
+        Assert(order.Length >= 7 && order[4] == "SetMasterVolumeLevelScalar" &&
+            order[5] == "GetMasterVolumeLevel" && order[6] == "GetMasterVolumeLevelScalar",
+            "Core Audio scalar slots");
         InitDemo();
         preview = true;
         pane = 0;

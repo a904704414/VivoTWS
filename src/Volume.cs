@@ -16,11 +16,17 @@ interface Device
     void Activate(ref Guid iid, int context, IntPtr param, [MarshalAs(UnmanagedType.IUnknown)] out object o);
     void m1(); void Id([MarshalAs(UnmanagedType.LPWStr)] out string id);
 }
-[Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+[ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface Vol
 {
-    void m0(); void m1(); void m2(); void m3(); void m4(); void Set(float value, ref Guid eventId); void Get(out float v);
-    void m7(); void m8(); void m9(); void m10(); void m11(); void Muted(out int mute);
+    // IAudioEndpointVolume is positional. Keep the scalar and dB methods in SDK order.
+    void RegisterControlChangeNotify(IntPtr callback);
+    void UnregisterControlChangeNotify(IntPtr callback);
+    void GetChannelCount(out uint channels);
+    void SetMasterVolumeLevel(float decibels, ref Guid eventId);
+    void SetMasterVolumeLevelScalar(float value, ref Guid eventId);
+    void GetMasterVolumeLevel(out float decibels);
+    void GetMasterVolumeLevelScalar(out float value);
 }
 static class Endpoint
 {
@@ -49,10 +55,10 @@ static class Endpoint
             if (set >= 0 && set <= 100)
             {
                 var context = Guid.Empty;
-                v.Set(set / 100f, ref context);
+                v.SetMasterVolumeLevelScalar(set / 100f, ref context);
             }
             float level;
-            v.Get(out level);
+            v.GetMasterVolumeLevelScalar(out level);
             return (int)Math.Round(level * 100);
         }
         catch { return -1; }

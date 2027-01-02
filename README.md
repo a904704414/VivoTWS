@@ -1,6 +1,6 @@
 # VivoTWS · vivo 耳机助手
 
-**简体中文** · [English](README.en.md)　|　[下载 v0.2.0 预览版](https://github.com/a904704414/VivoTWS/releases/tag/v0.2.0) · [反馈问题](https://github.com/a904704414/VivoTWS/issues)
+**简体中文** · [English](README.en.md)　|　[下载 v0.2.1 预览版](https://github.com/a904704414/VivoTWS/releases/tag/v0.2.1) · [反馈问题](https://github.com/a904704414/VivoTWS/issues)
 
 在 Windows 上直接管理 **vivo TWS 4 Hi-Fi**。开盖看左右耳和充电盒电量，单击托盘切换降噪，播放音乐时也能调整 DeepX 和空间音效。使用 Windows 自带蓝牙驱动，无需手机中转或 ADB。
 
@@ -8,13 +8,17 @@
 
 ## 快速上手
 
-1. 下载 **[VivoTWS-Setup.exe](https://github.com/a904704414/VivoTWS/releases/download/v0.2.0/VivoTWS-Setup.exe)**。安装包未签名，可在[发布页](https://github.com/a904704414/VivoTWS/releases/tag/v0.2.0)核对 SHA-256。经典图片已内嵌，无需再下载素材。
+1. 下载 **[VivoTWS-Setup.exe](https://github.com/a904704414/VivoTWS/releases/download/v0.2.1/VivoTWS-Setup.exe)**。安装包未签名，可在[发布页](https://github.com/a904704414/VivoTWS/releases/tag/v0.2.1)核对 SHA-256。经典图片已内嵌，无需再下载素材。
 2. 双击安装包，按提示批准管理员权限。默认目录为 `C:\Program Files\VivoTWS`。安装向导会创建开始菜单入口，可选桌面快捷方式和登录自启。安装后从开始菜单运行 VivoTWS，无需自己移动 EXE。
 3. 在 Windows「蓝牙和设备」中配对并连接耳机，保留设备名 `vivo TWS 4 Hi-Fi`。没有耳机时可点左下角「离线预览」。耳机与音量使用模拟数据，应用偏好仍会保存。
 
 **从绿色版迁移**　若已启用登录自启，先在旧程序关闭自启，再右键托盘图标退出旧程序。首次安装时可重新勾选登录自启。其他偏好沿用原设置，安装程序不会删除旧文件。以后升级时退出程序并运行新版安装包即可。
 
-## v0.2.0 的交互变化
+## v0.2.1 音量控制修复
+
+修复了主窗口和快捷面板能读取音量却无法调节的问题。将 vivo TWS 4 Hi-Fi 设为 Windows 默认播放设备后，可用加减按钮、拖动滑块或在音量区域滚动鼠标调节音量。若显示「选择耳机输出」，请先检查默认播放设备。
+
+## 开盖与快捷设置
 
 **开盖弹窗**出现在鼠标所在屏幕的右下角，避开任务栏。取出或放回任一只耳机后重新计时，约 5 秒后淡出。合盖立即开始收起。手动关闭后，同轮开盖不会反复弹出。充电盒未上报电量时显示「—」，可放回耳机再开盖查看。
 
@@ -80,9 +84,9 @@
 .\build.ps1 -Test -Screenshots
 ```
 
-生成 `bin\VivoTWS.exe` 和离线截图。测试使用合成数据，部分测试会短暂显示窗口。可用 `-NoAssets` 构建不内嵌素材的版本。参见[构建脚本](build.ps1)、[协议实现](https://github.com/a904704414/VivoTWS/blob/v0.2.0/src/Wire.cs)和[测试](https://github.com/a904704414/VivoTWS/tree/v0.2.0/tests)。
+生成 `bin\VivoTWS.exe` 和离线截图。测试使用合成数据，部分测试会短暂显示窗口。可用 `-NoAssets` 构建不内嵌素材的版本。参见[构建脚本](build.ps1)、[协议实现](https://github.com/a904704414/VivoTWS/blob/v0.2.1/src/Wire.cs)和[测试](https://github.com/a904704414/VivoTWS/tree/v0.2.1/tests)。
 
-要生成安装包，使用 [Inno Setup 6.7.4](https://github.com/jrsoftware/issrc/releases/tag/is-6_7_4) 和 [安装脚本](installer/VivoTWS.iss)。以下命令会编译应用并生成 `bin\VivoTWS-Setup.exe`，不会执行安装。编译器不在标准目录时，可追加 `-IsccPath '完整路径\ISCC.exe'`。
+要生成安装包，使用 [Inno Setup 6.7.3](https://github.com/jrsoftware/issrc/releases/tag/is-6_7_3) 和 [安装脚本](installer/VivoTWS.iss)。以下命令会编译应用并生成 `bin\VivoTWS-Setup.exe`，不会执行安装。编译器不在标准目录时，可追加 `-IsccPath '完整路径\ISCC.exe'`。
 
 ```powershell
 .\build.ps1 -Installer

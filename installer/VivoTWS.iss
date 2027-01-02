@@ -1,5 +1,5 @@
 ﻿; SPDX-License-Identifier: GPL-3.0-only
-; Compile with Inno Setup 6.7.4. Packaging does not change the application binary.
+; Compile with Inno Setup 6.7.3. Packaging does not change the application binary.
 #define AppExe "VivoTWS.exe"
 #define AppVersion GetStringFileInfo("..\bin\VivoTWS.exe", "ProductVersion")
 #if AppVersion == ""
