@@ -1,101 +1,87 @@
-# VivoTWS · Windows companion for vivo earbuds
+# VivoTWS · vivo Earbuds Assistant
 
-[简体中文](README.md) · **English**　｜　[Download the v0.1.0 preview](https://github.com/a904704414/VivoTWS/releases/tag/v0.1.0) · [Report an issue](https://github.com/a904704414/VivoTWS/issues)
+[简体中文](README.md) · **English**　|　[Get the v0.2.0 preview](https://github.com/a904704414/VivoTWS/releases/tag/v0.2.0) · [Report an issue](https://github.com/a904704414/VivoTWS/issues)
 
-Check both earbuds and the case, switch listening modes, and customize stem gestures for **vivo TWS 4 Hi-Fi** on Windows. The tray panel puts everyday controls one click away. VivoTWS talks to the earbuds over Bluetooth without ADB, a phone relay, or extra Bluetooth drivers.
+Control **vivo TWS 4 Hi-Fi** earbuds directly from Windows. Open the case to check three battery levels, click the tray icon to change noise control, or adjust DeepX and spatial audio while you listen. VivoTWS uses the built-in Windows Bluetooth drivers and needs no phone or ADB. The app interface is in Simplified Chinese.
 
-This is an independent, unofficial project. The app currently uses **Simplified Chinese**. The standalone EXE includes the classic earbud and case images. No separate download or import is needed. Screenshots show offline preview data.
-
-![Device overview showing battery levels, listening modes, audio presets and gaming mode](docs/overview-d1f76d9c4b.png)
-
-## Compatibility
-
-| Component | Tested scope in v0.1.0 |
-| --- | --- |
-| Earbuds | vivo TWS 4 Hi-Fi, advertised model ID 128. The standard edition and other IDs are unverified. |
-| PC | Windows 11 x64, .NET Framework 4.8, Bluetooth Classic and BLE |
-| Pairing | One paired device named exactly `vivo TWS 4 Hi-Fi` in Windows |
-| Multipoint | View paired devices. Direct disconnect and reconnect controls are limited to a phone named `vivo X90 Pro Plus`. |
+![Overview with earbud and case levels, ANC scenes and volume](docs/overview-3b20aa5d11.png)
 
 ## Get started
 
-1. [Download VivoTWS.exe](https://github.com/a904704414/VivoTWS/releases/download/v0.1.0/VivoTWS.exe) or [get the ZIP with both guides and the license](https://github.com/a904704414/VivoTWS/releases/download/v0.1.0/VivoTWS-v0.1.0-win-x64.zip). Keep the executable in a permanent folder. This preview is unsigned. Check either file against [SHA256SUMS.txt](https://github.com/a904704414/VivoTWS/releases/download/v0.1.0/SHA256SUMS.txt).
-2. Pair and connect the earbuds in **Windows Settings → Bluetooth & devices**. Run `VivoTWS.exe` and wait for the first readings. To explore without hardware, select **离线预览** (offline preview) in the lower left.
-3. Open the case to refresh its battery level. A dash means the value is unavailable. If necessary, put both earbuds in the case, close it, and reopen it.
-4. Click the tray icon for quick settings, double-click for the main window, or right-click to exit. Closing the window keeps the app in the tray by default. Sign-in startup is opt-in. Keep the executable in place after enabling it.
+1. Download the [standalone EXE](https://github.com/a904704414/VivoTWS/releases/download/v0.2.0/VivoTWS.exe) or [portable ZIP](https://github.com/a904704414/VivoTWS/releases/download/v0.2.0/VivoTWS-v0.2.0-win-x64.zip). Both include the classic artwork. This preview is unsigned. Verify your download with [SHA256SUMS.txt](https://github.com/a904704414/VivoTWS/releases/download/v0.2.0/SHA256SUMS.txt).
+2. Pair and connect your earbuds in Windows Bluetooth settings. Keep the name `vivo TWS 4 Hi-Fi`. Save the executable in a permanent folder and launch it.
+3. To explore without earbuds, select **离线预览** (Offline preview) at the bottom left. Earbud controls and volume use simulated values in this mode. App preferences still apply to your PC.
 
-## Controls
+To upgrade, exit the previous version from the tray and replace the executable in the same location. This preserves the path used by the optional sign-in startup entry.
 
-| Page | Features |
-| --- | --- |
-| 设备概览 · Overview | Battery, charging, in-ear and in-case status. Windows volume when the earbuds are the default output. |
-| 噪声控制 · Noise control | Off, transparency, voice enhancement, adaptive, mild, normal and deep ANC. Deep presets include general, airplane, subway and bus. |
-| 声音效果 · Audio | Five DeepX presets, five spatial audio scenes and the low-latency gaming switch |
-| 快捷操作 · Gestures | Media and call switches, separate left/right double and triple presses, long-press mode cycles and volume swipes |
-| 双连接管理 · Multipoint | Connected and paired devices, multipoint toggle and supported phone controls. Disabling multipoint disconnects the phone. |
-| 偏好设置 · Preferences | Case popup, tray percentage, low-battery alerts, sign-in startup, background power saving and appearance |
+## What changed in v0.2.0
 
-## See it in action
+**Case popup.** The popup appears above the taskbar in the lower right of the monitor under the pointer. Taking out or returning either earbud restarts a five-second timer. Closing the lid starts the closing animation immediately. Dismissing the popup keeps it hidden until the next opening. A dash means the case has not reported a valid level. Try putting the earbuds back and reopening the lid.
 
-### Case popup and tray
+**Quick settings.** Single-click the tray icon for a temporary panel that dismisses on an outside click. Use **快捷设置** at the top right of the main window to keep the panel open. Double-click the tray icon for the main window or right-click to exit.
 
-VivoTWS uses the original product images with its own animation timing. The demo runs through opening the lid, taking out each earbud, putting them back and closing the lid. In live mode these transitions follow Bluetooth events. The tray shows the lower available earbud battery percentage.
-
-| Case popup · simulated events | Quick settings · single click |
+| Case animation | Tray controls |
 | :---: | :---: |
-| ![Animated case popup with separate left, case and right battery rings](docs/case-2040e18dc7.gif) | <img src="docs/quick-8dd5475780.png" width="300" alt="Tray panel with battery, sound and volume controls"> |
+| ![Lid opening, removal and return of each earbud](docs/case-e6e6932428.gif) | <img src="docs/quick-1eefd56b9c.png" width="300" alt="Noise control, sound presets and volume"> |
+
+Choose **预览开盖** to play the demo. Click the battery rings during the demo to simulate removing or returning earbuds and closing the lid. In normal use, Bluetooth advertisements drive the animation. These screenshots and the animation use sample data and a simulated backdrop. Glass effects depend on your desktop and Windows settings.
 
 ### Sound and gestures
 
-Choose an EQ preset or spatial scene. Assign double presses, triple presses and long presses independently for the left and right earbuds.
-
-| DeepX and spatial audio | Stem gestures and swipes |
+| Sound effects | Gesture controls |
 | :---: | :---: |
-| ![Sound effects and gaming mode](docs/audio-785a6ffb39.png) | ![Left and right gesture assignments](docs/gestures-be6d44c17c.png) |
+| ![DeepX and five illustrated spatial presets](docs/audio-8534d8537f.png) | ![Independent left and right gesture controls](docs/gestures-bc3f34991a.png) |
+
+- **Noise control** supports automatic, light, normal and deep ANC, plus standard and voice-enhanced transparency. Deep ANC includes general, airplane, subway and bus scenes. The experimental balanced setting reads and writes successfully. Its acoustic effect remains unverified.
+- **Sound and volume** includes five DeepX presets and five spatial scenes. The waveforms identify the presets. The low-latency switch is available, but actual game latency has not been measured. Drag the slider or scroll over it when these earbuds are the default output.
+- **Gestures** can differ by ear. Assign previous track, next track or no action to double and triple presses. Set long-press mode cycles and swipe volume separately. Existing phone-specific assignments are preserved until you change them. Shared switches cover play/pause and call controls.
+- **Refresh** now reads back individual settings when the phone changes them. Partial refreshes report how many values were received.
 
 <details>
-<summary>See the four tray menus</summary>
+<summary>See the expanded tray controls</summary>
 
-| Noise cancellation | Transparency |
-| :---: | :---: |
-| ![Noise cancellation levels](docs/anc-dc4b164880.png) | ![Transparency modes](docs/transparency-c723358263.png) |
-| **DeepX** | **Spatial audio** |
-| ![Five EQ presets](docs/deepx-9428c736cc.png) | ![Five spatial scenes and off](docs/spatial-d7745c225e.png) |
+| Deep ANC | Voice enhancement | DeepX | Spatial audio |
+| :---: | :---: | :---: | :---: |
+| ![Airplane](docs/anc-a0382e36a7.png) | ![Transparency](docs/transparency-de4918ed5b.png) | ![DeepX](docs/deepx-ee59adc696.png) | ![Studio](docs/spatial-87a5163b2a.png) |
 
 </details>
 
-### Connections and preferences
+<details>
+<summary>See dark mode, multipoint and preferences</summary>
 
-| Multipoint | Dark mode |
+| Dark mode | Multipoint |
 | :---: | :---: |
-| ![Paired devices in offline preview](docs/multipoint-32259f0b8f.png) | ![Dark dashboard](docs/dark-9c1cfe37d1.png) |
-| **Startup and background** | **Alerts and appearance** |
-| ![Sign-in and power saving](docs/startup-39bf4afdf0.png) | ![Battery thresholds, popup and theme](docs/alerts-2a59a8adab.png) |
+| ![Dark overview](docs/dark-8974eaf023.png) | ![Example paired devices](docs/multipoint-4c26bb1c26.png) |
+| **Startup and background** | **Battery and appearance** |
+| ![Startup, tray and power settings](docs/startup-af932fc6bf.png) | ![Alerts, themes and materials](docs/alerts-d061650c6b.png) |
 
-**Limitations**　Balanced ANC is experimental. The setting can be read and written, but its acoustic effect is unconfirmed. Gaming latency has not been measured. Voice assistant, translation and call actions have limited testing. Reopen the phone settings page if changes do not appear immediately. Device finding and firmware updates are outside this release.
+</details>
 
-### Optional local artwork
+## Compatibility and limits
 
-The EXE works on its own. To use a compatible local ZIP, open **偏好设置 → 电量与外观 → 导入 ZIP**. Import reads the required images only. WebP input requires a Windows WebP decoder. Imported PNGs are cached in `%LOCALAPPDATA%\VivoTWS\classic-images.zip` and take precedence on the next launch. The settings page also has a popup preview.
+- Tested on Windows 11 x64 with .NET Framework 4.8 and a Bluetooth adapter supporting both Classic and BLE. The tested TWS 4 Hi-Fi advertises model ID 128 and runs firmware V2.60.1. Other models, including the standard TWS 4, and other firmware versions are unverified. Pair only one device with the target name.
+- Multipoint shows the paired devices reported by the earbuds. Phone disconnect and reconnect actions are limited to the tested name `vivo X90 Pro Plus`. Disabling multipoint disconnects the phone. The app checks the local connection and blocks changes when an unexpected active device is present.
+- Choose Acrylic or Mica for the main window and select light, dark or system theme. The tray can show the lower available earbud level. Low-battery alerts and background power saving are optional.
+- This release does not replace drivers, switch LDAC or aptX codecs, or flash firmware.
 
-## Privacy and removal
+## Privacy, artwork and removal
 
-VivoTWS reads local pairing records, matching BLE advertisements and the device list reported by your earbuds. It uses RFCOMM for controls. No account is required and the app does not upload device data. Live changes write to the earbuds. Offline preview simulates earbud and volume controls, while application preferences still persist locally.
+VivoTWS reads local pairing records, matching BLE advertisements and the device list returned by the earbuds. It exchanges settings over Bluetooth. No account is required and device data stays on your PC. Closing the window normally leaves the app in the tray. Preferences live under `HKCU\Software\VivoTWSLocal`. To remove the app, disable sign-in startup, exit from the tray and delete the program files.
 
-Preferences live under `HKCU\Software\VivoTWSLocal`. Enabling sign-in startup adds a `VivoTWS` entry to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. To remove the app, disable startup, exit from the tray and delete the extracted folder. Resetting preferences leaves Bluetooth pairings intact.
+To import a compatible artwork ZIP, go to **偏好设置 → 电量与外观 → 导入 ZIP**. Imported PNGs are cached in `%LOCALAPPDATA%\VivoTWS\classic-images.zip` and take priority over the embedded set. WebP input requires a system decoder.
 
-If connection fails, close other earbud controllers, check the paired name and click refresh. When reporting issues, include Windows version, model, firmware and steps to reproduce. Redact Bluetooth addresses, serial numbers, personal device names and location data.
+If connection fails, check the paired name, close other controllers and click refresh. Include your Windows version, earbud model, firmware and reproduction steps when reporting issues. Redact Bluetooth addresses, serial numbers and personal device names.
 
-## Build and test
+## Build from source
 
-Use 64-bit PowerShell on Windows with the .NET Framework 4.8 Developer Pack and Windows WinMetadata installed. No NuGet restore is required.
+Use 64-bit PowerShell on Windows x64 with the .NET Framework 4.8 Developer Pack and Windows WinMetadata. Run from the repository root.
 
 ```powershell
-.\build.ps1 -Test
+.\build.ps1 -Test -Screenshots
 ```
 
-The build produces `bin\VivoTWS.exe`. Use `-NoAssets` to omit embedded images. Add `-Screenshots` to render previews. The offline tests use synthetic input for protocol handling, popup state, tray controls and preferences. They do not write to earbuds. See the [build script](build.ps1), [Bluetooth implementation](src/Wire.cs) and [tests](tests).
+The command produces `bin\VivoTWS.exe` and offline screenshots. Tests use synthetic data and briefly display windows. Pass `-NoAssets` to omit the embedded artwork. See the [build script](https://github.com/a904704414/VivoTWS/blob/v0.2.0/build.ps1), [protocol implementation](https://github.com/a904704414/VivoTWS/blob/v0.2.0/src/Wire.cs) and [tests](https://github.com/a904704414/VivoTWS/tree/v0.2.0/tests).
 
 ## License and credits
 
-Released under the [GNU General Public License v3](LICENSE) (GPL-3.0-only). The UI takes inspiration from [wair-pods](https://github.com/Yurcek/wair-pods). This project is unaffiliated with vivo. Product names identify compatible devices. The code is licensed under GPL-3.0-only. The embedded images come from the vivo TWS 4 Hi-Fi classic theme and remain the property of their respective owners. See [artwork notes](assets/README.md).
+VivoTWS is an independent, unofficial project with no affiliation with vivo. The code is licensed under [GPL-3.0-only](LICENSE). The interface and tray interactions draw inspiration from [wair-pods](https://github.com/Yurcek/wair-pods) and [super-airpods](https://github.com/Liu223344/super-airpods). The classic artwork comes from vivo and remains the property of its respective owners. The code license does not cover those images. See [artwork notes](assets/README.md).

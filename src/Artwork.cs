@@ -9,10 +9,8 @@ using System.Reflection;
 
 static class Artwork
 {
-    public static BitmapSource[] Images
-    {
-        get; private set;
-    }
+    public static BitmapSource[] Images { get; private set; }
+
     public static bool Ready
     {
         get
@@ -20,9 +18,9 @@ static class Artwork
             return Images != null;
         }
     }
+
     public static string Status = "未导入，使用简洁电量视图";
     static readonly string LocalPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VivoTWS", "classic-images.zip");
-
     // Decode only exact image entries. Never extract arbitrary archive paths.
     static BitmapSource Decode(ZipArchive zip, string name, int width, int height)
     {
@@ -40,6 +38,7 @@ static class Artwork
                     throw new InvalidDataException("文件大小异常");
                 stream.Write(buffer, 0, read);
             }
+
             stream.Position = 0;
             var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.None);
             if (decoder.Frames.Count != 1 || decoder.Frames[0].PixelWidth != width || decoder.Frames[0].PixelHeight != height)
@@ -50,6 +49,7 @@ static class Artwork
             return result;
         }
     }
+
     static BitmapSource[] Read(Stream stream)
     {
         if (stream.Length > 64 * 1024 * 1024)
@@ -71,9 +71,11 @@ static class Artwork
                 images[i] = new WriteableBitmap(new CroppedBitmap(images[i], new Int32Rect(400, 0, 640, 636)));
                 images[i].Freeze();
             }
+
             return images;
         }
     }
+
     public static BitmapSource ClosedCase()
     {
         if (!Ready)
@@ -82,21 +84,31 @@ static class Artwork
         c.Freeze();
         return c;
     }
-    public static void Load()
+
+    public static void Load(bool embeddedOnly = false)
     {
-        foreach (string path in new[] { LocalPath, Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "VivoTWS.assets.zip") })
-        {
-            if (!File.Exists(path))
-                continue;
-            try
+        if (!embeddedOnly)
+            foreach (string path in new[]
             {
-                using (var f = File.OpenRead(path))
-                    Images = Read(f);
-                Status = "已加载本地经典素材";
-                return;
+                LocalPath,
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "VivoTWS.assets.zip")
+            })
+            {
+                if (!File.Exists(path))
+                    continue;
+                try
+                {
+                    using (var f = File.OpenRead(path))
+                        Images = Read(f);
+                    Status = "已加载本地经典素材";
+                    return;
+                }
+                catch (Exception)
+                {
+                    Status = "本地素材不可用，请重新导入";
+                }
             }
-            catch (Exception) { Status = "本地素材不可用，请重新导入"; }
-        }
+
         using (var f = Assembly.GetExecutingAssembly().GetManifestResourceStream("classic"))
         {
             if (f != null)
@@ -106,14 +118,22 @@ static class Artwork
             }
         }
     }
+
     public static void Import(string file)
     {
         ImportTo(file, LocalPath);
     }
+
     internal static void ImportTo(string file, string destination)
     {
         // Preserve the original file. Cache only the 45 selected images.
-        string[] names = { "155.png", "left.png", "right.png", "case.png" };
+        string[] names =
+        {
+            "155.png",
+            "left.png",
+            "right.png",
+            "case.png"
+        };
         Directory.CreateDirectory(Path.GetDirectoryName(destination));
         string tmp = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
@@ -133,7 +153,13 @@ static class Artwork
                         for (int i = 0; i < 45; i++)
                         {
                             string n = i < 41 ? i + ".png" : names[i - 41];
-                            string path = i < 41 ? "before_tip_first/" + i.ToString("D3") + ".webp" : new[] { "on_tip_first_continue/155.webp", "left/earbud_left.png", "right/earbud_right.png", "after_tip_circle/682.webp" }[i - 41];
+                            string path = i < 41 ? "before_tip_first/" + i.ToString("D3") + ".webp" : new[]
+                            {
+                                "on_tip_first_continue/155.webp",
+                                "left/earbud_left.png",
+                                "right/earbud_right.png",
+                                "after_tip_circle/682.webp"
+                            }[i - 41];
                             bool bud = i == 42 || i == 43;
                             var frame = Decode(input, compact ? n : path, bud ? 252 : 1440, bud ? 364 : 636);
                             var encoder = new PngBitmapEncoder();
@@ -148,6 +174,7 @@ static class Artwork
                     }
                 }
             }
+
             BitmapSource[] next;
             using (var f = File.OpenRead(tmp))
                 next = Read(f);
@@ -158,9 +185,14 @@ static class Artwork
             Images = next;
             Status = "已加载本地经典素材";
         }
-        finally { if (File.Exists(tmp)) File.Delete(tmp); }
+        finally
+        {
+            if (File.Exists(tmp))
+                File.Delete(tmp);
+        }
     }
 }
+
 partial class Desk
 {
     bool importing;
@@ -168,10 +200,14 @@ partial class Desk
     {
         if (importing)
             return;
-        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "导入 TWS 4 Hi-Fi 经典图片包", Filter = "ZIP 文件|*.zip", CheckFileExists = true };
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "导入 TWS 4 Hi-Fi 经典图片包",
+            Filter = "ZIP 文件|*.zip",
+            CheckFileExists = true
+        };
         if (dialog.ShowDialog(this) != true)
             return;
-
         importing = true;
         ShowNote("正在检查本地图片…");
         string path = dialog.FileName;
@@ -183,7 +219,13 @@ partial class Desk
             ShowNote("已导入 45 张图片");
             popup.PreviewCard();
         }
-        catch (Exception ex) { MessageBox.Show(this, "无法导入，请检查 ZIP 和系统 WebP 支持。原配置未更改。\n" + ex.Message, "素材导入"); }
-        finally { importing = false; }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "无法导入，请检查 ZIP 和系统 WebP 支持。原配置未更改。\n" + ex.Message, "素材导入");
+        }
+        finally
+        {
+            importing = false;
+        }
     }
 }

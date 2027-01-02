@@ -1,8 +1,8 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.IO;
-
-
+using System.IO.Compression;
+using System.Reflection;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Windows;
@@ -24,6 +24,7 @@ class Motion
         double x = Math.Min(1, Math.Max(0, (now - t) / Math.Max(1, d)));
         return a + (b - a) * x * x * (3 - 2 * x);
     }
+
     public void To(double value, double when, double duration)
     {
         if (b == value)
@@ -34,12 +35,20 @@ class Motion
         d = duration * Math.Max(.2, Math.Abs(b - a));
     }
 }
-class Stage : FrameworkElement
+
+partial class Stage : FrameworkElement
 {
-    public const int W = 440, H = 416;
-    public int[] power = { 255, 255, 255 }; public int flags, bits = 7;
+    public const int W = 406, H = 390;
+    public int[] power =
+    {
+        255,
+        255,
+        255
+    };
+    public int flags, bits = 7;
     public Motion lid = new Motion(), left = new Motion(), right = new Motion(), card = new Motion();
-    public bool demo; public double now;
+    public bool demo;
+    public double now;
     static BitmapSource[] images
     {
         get
@@ -47,12 +56,14 @@ class Stage : FrameworkElement
             return Artwork.Images;
         }
     }
+
     static Brush B(string hex)
     {
         var b = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#" + hex));
         b.Freeze();
         return b;
     }
+
     static Brush faint = B("E0E6EB"), ink = B("18202B"), muted = B("586576"), green = B("09B776"), white = B("FFFFFF");
     static Typeface title = new Typeface(new FontFamily("Segoe UI, Microsoft YaHei UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
     static Typeface zh = new Typeface(new FontFamily("Microsoft YaHei UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
@@ -62,33 +73,34 @@ class Stage : FrameworkElement
         p.StartLineCap = p.EndLineCap = PenLineCap.Round;
         return p;
     }
+
     static void Text(DrawingContext c, string s, double x, double y, double fs, Brush b, bool bold)
     {
         var ft = new FormattedText(s, CultureInfo.GetCultureInfo("zh-CN"), FlowDirection.LeftToRight, bold ? title : zh, fs, b, 1.0);
         c.DrawText(ft, new Point(x - ft.Width / 2, y - ft.Height / 2));
     }
+
     static RadialGradientBrush Aura(Color color)
     {
         var b = new RadialGradientBrush(color, Color.FromArgb(0, color.R, color.G, color.B));
         b.Freeze();
         return b;
     }
+
     static Brush shadow = Aura(Color.FromArgb(68, 37, 54, 74)), halo = Aura(Color.FromArgb(155, 203, 222, 248));
-    static Brush cardFill = new LinearGradientBrush(Color.FromRgb(255, 255, 255), Color.FromRgb(245, 248, 252), 90);
     public static BitmapSource Bud(int n)
     {
-        return images == null ? null : images[42 + n];
+        return Artwork.Ready ? images[42 + n] : null;
     }
-    public static void Load()
-    {
-        Artwork.Load();
-    }
+
+
     public Stage()
     {
         Width = W;
         Height = H;
         RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
     }
+
     public void Update(int state, double time)
     {
         bits = state & 7;
@@ -110,39 +122,7 @@ class Stage : FrameworkElement
             right.To((bits & 2) == 0 ? 1 : 0, time, 445);
         }
     }
-    static void Ring(DrawingContext c, double x, int i, int value, bool charging, double progress)
-    {
-        double y = 290, r = 19.5;
-        var color = value <= 15 ? B("F35145") : value <= 25 ? B("EDA51E") : green;
-        c.DrawEllipse(null, P(faint, 3.6), new Point(x, y), r, r);
-        if (value <= 100 && value > 0 && progress > 0)
-        {
-            double u = Math.Min(.99995, progress * value / 100.0), angle = u * 2 * Math.PI;
-            var path = new StreamGeometry();
-            using (var g = path.Open())
-            {
-                g.BeginFigure(new Point(x, y - r), false, false);
-                g.ArcTo(new Point(x + Math.Sin(angle) * r, y - Math.Cos(angle) * r), new Size(r, r), 0, u > .5, SweepDirection.Clockwise, true, false);
-            }
-            c.DrawGeometry(null, P(color, 3.6), path);
-        }
-        if (i == 2)
-        {
-            c.DrawRoundedRectangle(null, P(ink, 1.65), new Rect(x - 9, y - 7, 18, 14), 4, 4);
-            c.DrawLine(P(ink, 1.5), new Point(x - 9, y - 2.5), new Point(x + 9, y - 2.5));
-            c.DrawEllipse(ink, null, new Point(x, y + 1.5), 1.2, 1.2);
-        }
-        else
-            Text(c, i == 0 ? "L" : "R", x, y - 0.7, 16, ink, true);
-        if (charging)
-        {
-            c.DrawEllipse(white, null, new Point(x + 15, y + 14), 9, 9);
-            c.PushTransform(new TranslateTransform(x + 15, y + 14));
-            c.DrawGeometry(green, null, Geometry.Parse("M2,-7 L-5,1 -1,1 -2,7 5,-1 1,-1 Z"));
-            c.Pop();
-        }
-        Text(c, value > 100 ? "—" : value + "%", x, 331, 17, ink, true);
-    }
+
     static void Product(DrawingContext c, double openness, double l, double r)
     {
         double apart = Math.Max(l, r);
@@ -170,6 +150,7 @@ class Stage : FrameworkElement
                 c.Pop();
             }
         }
+
         c.Pop();
         c.Pop();
         c.Pop();
@@ -190,93 +171,92 @@ class Stage : FrameworkElement
             c.Pop();
         }
     }
-    protected override void OnRender(DrawingContext c)
-    {
-        Draw(c, now);
-    }
-    public void Draw(DrawingContext c, double time)
-    {
-        double p = card.At(time);
-        if (p <= 0)
-            return;
-        c.PushOpacity(p);
-        c.PushTransform(new TranslateTransform(0, 65 * (1 - p)));
-        c.PushTransform(new ScaleTransform(.92 + .08 * p, .92 + .08 * p, 220, 360));
-        double shift = Artwork.Ready ? 0 : 150;
-        var rect = new Rect(26, 19 + shift, 388, 352 - shift);
-        for (int j = 1; j <= 22; j++)
-        {
-            double pad = j * .96;
-            var b = new SolidColorBrush(Color.FromArgb((byte)Math.Max(1, 5 - j / 5), 14, 29, 50));
-            c.DrawRoundedRectangle(b, null, new Rect(26 - pad, 29 + shift - pad, 388 + pad * 2, 352 - shift + pad * 2), 32 + pad, 32 + pad);
-        }
-        c.DrawRoundedRectangle(cardFill, P(B("220C1C32"), 1), rect, 32, 32);
-        c.PushClip(new RectangleGeometry(rect, 32, 32));
-        c.DrawEllipse(halo, null, new Point(220, 172), 220, 125);
-        c.PushTransform(new TranslateTransform(0, shift));
-        Text(c, "vivo TWS 4 Hi-Fi", 220, 49, 21, ink, true);
-        string status = (bits & 4) != 0 ? "充电盒已合盖" : new[] { "双耳已取出", "右耳已取出", "左耳已取出", "双耳在盒内" }[bits & 3];
-        Text(c, (demo ? "预览 · " : "") + status, 220, 77, 13, muted, false);
-        c.DrawEllipse(B("EBEEF3"), null, new Point(381, 49), 13, 13);
-        var pen = P(muted, 1.7);
-        c.DrawLine(pen, new Point(377, 45), new Point(385, 53));
-        c.DrawLine(pen, new Point(377, 53), new Point(385, 45));
-        c.Pop();
-        if (Artwork.Ready)
-            Product(c, lid.At(time), left.At(time), right.At(time));
-        for (int i = 0; i < 3; i++)
-        {
-            int j = new[] { 0, 2, 1 }[i];
-            Ring(c, 114 + 106 * i, j, power[j], (flags & (1 << j)) != 0, Math.Min(1, lid.At(time) * 1.6));
-        }
-        c.Pop();
-        c.Pop();
-        c.Pop();
-        c.Pop();
-    }
 }
-// Fresh data and a new lid session are independent. A radio timeout never arms a popup.
+
+// A timeout alone is not a new lid event. Require fresh evidence from the case.
 class LidSession
 {
     bool armed = true, dismissed;
-    double outSince = -1;
+    int lastInBox = -1;
+    double lastMove = -1;
     public bool Update(int bits, double t)
     {
         if ((bits & 4) != 0)
         {
             armed = true;
             dismissed = false;
-            outSince = -1;
+            lastInBox = -1;
+            lastMove = -1;
             return false;
         }
-        bool start = armed && !dismissed && (bits & 3) != 0;
+
+        int inBox = bits & 3;
+        bool start = armed && !dismissed && inBox != 0;
         armed = false;
-        if ((bits & 3) != 0)
-            outSince = -1;
-        else if (outSince < 0)
-            outSince = t;
+        // Opening with both buds docked is not a removal. Only real changes restart the timer.
+        if (inBox != lastInBox)
+        {
+            if (lastInBox != -1 || inBox != 3)
+                lastMove = t;
+            lastInBox = inBox;
+        }
+
         return start;
     }
+
     public void Dismiss()
     {
         dismissed = true;
         armed = false;
     }
+
+    public void Rearm()
+    {
+        armed = true;
+        dismissed = false;
+        lastInBox = -1;
+        lastMove = -1;
+    }
+
     public bool Expired(double now)
     {
-        return outSince >= 0 && now - outSince >= 5000;
+        return lastMove >= 0 && now - lastMove >= 5000;
     }
 }
+
 partial class VivoPopup
 {
-    Window win; Stage stage = new Stage(); Forms.NotifyIcon icon; BluetoothLEAdvertisementWatcher radio;
-    DispatcherTimer timer = new DispatcherTimer(); Stopwatch clock = Stopwatch.StartNew();
-    string paired = ""; double protectUntil, last = -30000, candidateTime, until, previewAt = -1;
-    int candidate = -1, stable = 7, confirmed; bool shown, closing; readonly LidSession session = new LidSession();
-    int[] sequence = { 3, 2, 0, 1, 3, 7 };
-    int[] times = { 0, 1800, 3200, 4800, 6200, 7800 };
+    Window win;
+    Stage stage = new Stage();
+    Forms.NotifyIcon icon;
+    BluetoothLEAdvertisementWatcher radio;
+    DispatcherTimer timer = new DispatcherTimer();
+    Stopwatch clock = Stopwatch.StartNew();
+    string paired = "";
+    double protectUntil, last = -30000, candidateTime, until, previewAt = -1;
+    int candidate = -1, stable = 7, confirmed;
+    bool shown, closing;
+    readonly LidSession session = new LidSession();
+    bool resumeBurst, closeHint, openingHint, openedWithBoth;
+    int[] sequence =
+    {
+        3,
+        2,
+        0,
+        1,
+        3,
+        7
+    };
+    int[] times =
+    {
+        0,
+        1800,
+        3200,
+        4800,
+        6200,
+        7800
+    };
     int step;
-
     void ReadDevice()
     {
         HashSet<string> found = new HashSet<string>();
@@ -298,8 +278,10 @@ partial class VivoPopup
                     }
                 }
         }
+
         paired = found.Count == 1 ? new List<string>(found)[0] : "";
     }
+
     void Listen()
     {
         ReadDevice();
@@ -317,21 +299,26 @@ partial class VivoPopup
                 if (b[0] != 8 || b[1] != 1 || b[13] != 128 || !paired.Equals(BitConverter.ToString(b, 2, 6).Replace("-", ""), StringComparison.OrdinalIgnoreCase))
                     continue;
                 if (sender == radio && !win.Dispatcher.HasShutdownStarted)
-                    win.Dispatcher.BeginInvoke(new Action(() => { if (sender == radio) Receive(b); }));
+                    win.Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        if (sender == radio)
+                            Receive(b);
+                    }));
             }
         };
         radio.Start();
     }
+
     void Display()
     {
         if (shown)
             return;
-        Rect area = SystemParameters.WorkArea;
-        win.Left = Math.Round(area.Left + (area.Width - Stage.W) / 2);
-        win.Top = Math.Round(area.Bottom - Stage.H + 24);
+        PlacePopup();
         win.Show();
         shown = true;
+        FinishPopup();
     }
+
     void Animate(int value, double t)
     {
         if ((value & 4) == 0)
@@ -341,30 +328,89 @@ partial class VivoPopup
         timer.Interval = TimeSpan.FromMilliseconds(15);
         until = t + 900;
         closing = (value & 4) != 0;
-
     }
+
     void Receive(byte[] b)
     {
         ReceiveAt(b, clock.Elapsed.TotalMilliseconds);
     }
+
     bool replay = false;
+    const double MoveDelay = 210;
+    readonly DispatcherTimer debounce = new DispatcherTimer();
+    byte[] pendingMove;
+    double moveDue, openingUntil;
+    public VivoPopup()
+    {
+        debounce.Tick += (sender, args) => FinishMove(clock.Elapsed.TotalMilliseconds);
+    }
+
+    void CancelMove()
+    {
+        debounce.Stop();
+        pendingMove = null;
+    }
+
+    void FinishMove(double now)
+    {
+        if (pendingMove == null)
+            return;
+        if (now < moveDue)
+        {
+            if (!replay)
+                debounce.Interval = TimeSpan.FromMilliseconds(Math.Ceiling(moveDue - now));
+            return;
+        }
+
+        byte[] frame = pendingMove;
+        CancelMove();
+        // Time passing confirms an existing pair of samples. It isn't a new packet.
+        if (candidate == (frame[8] & 7) && confirmed >= 2 && candidate != stable && now - last < 12000)
+            ApplyState(frame, now);
+    }
+
     void ReceiveAt(byte[] b, double t)
     {
-        if (t - last > 12000)
+        if (replay && pendingMove != null && t > moveDue)
+            FinishMove(moveDue);
+        int s = b[8] & 7;
+        double gap = t - last;
+        bool closed = (s & 4) != 0;
+        if (pendingMove != null && (candidate != s || gap > 12000))
+            CancelMove();
+        if (!closed && candidate >= 4 && (stable & 4) == 0 && confirmed == 1 && gap >= 800)
+            closeHint = true;
+        if (gap > 12000)
         {
+            resumeBurst = last >= 0 && !closed && (stable & 4) == 0;
             candidate = -1;
             confirmed = 0;
+            openingHint = false;
         }
+
         last = t;
-        int s = b[8] & 7;
+        // A single close sample followed by radio silence is useful on the next
+        // confirmed opening, but never close/reopen on a single transient sample.
+        if (closed)
+        {
+            resumeBurst = false;
+            openingHint = false;
+            closeHint = false;
+        }
 
+        if (resumeBurst && s != 0 && (b[8] & 16) == 0 && (b[14] & 64) != 0)
+            openingHint = true;
+        // Start the same debounce window on the first sample, even when the
+        // preceding close was lost. Repeated advertisements must not extend it.
+        bool opening = (stable & 4) != 0 || resumeBurst || closeHint;
+        if (opening && !closed && (candidate & 4) != 0)
+        {
+            openingUntil = protectUntil = t + 2200;
+            openedWithBoth = s == 3;
+        }
 
-        if ((stable & 4) != 0 && (s & 4) == 0 && (candidate & 4) != 0)
-            protectUntil = t + 2200;
         if ((b[8] & 16) != 0 && (s & 4) == 0)
             protectUntil = 0;
-        if (t < protectUntil && (s & 4) == 0 && s != 3 && (stable == 3 || candidate == 3))
-            return;
         if (candidate != s)
         {
             candidate = s;
@@ -373,24 +419,78 @@ partial class VivoPopup
         }
         else
             confirmed++;
-        bool closed = (s & 4) != 0;
+        double span = t - candidateTime;
+        // During startup a false removal persisted for 723 ms across five packets.
+        // Require continued radio evidence here, never a timer-only decision.
+        if (t < protectUntil && !closed && s != 3 && (stable == 3 || (opening && openedWithBoth)) && span < 800)
+            return;
         if (closed && (stable & 4) == 0 && (confirmed < 2 || t - candidateTime < 60))
             return;
-        if (s != stable && !closed && (confirmed < 2 || t - candidateTime < ((stable & 4) != 0 ? 120 : 210)))
-            return;
-        bool change = stable != s;
+        if (!closed && (s != stable || resumeBurst || closeHint))
+        {
+            if (confirmed < 2)
+                return;
+            if (span < ((stable & 4) != 0 ? 120 : MoveDelay))
+            {
+                // Only accelerate normal movements. Opening and recovery still need
+                // fresh radio evidence, even when the connection bit changes early.
+                if (!opening && candidateTime >= openingUntil)
+                {
+                    pendingMove = b;
+                    moveDue = candidateTime + MoveDelay;
+                    if (!replay && !debounce.IsEnabled)
+                    {
+                        debounce.Interval = TimeSpan.FromMilliseconds(Math.Ceiling(moveDue - t));
+                        debounce.Start();
+                    }
+                }
 
+                return;
+            }
+        }
+
+        if (pendingMove != null)
+            CancelMove();
+        ApplyState(b, t);
+    }
+
+    void ApplyState(byte[] b, double t)
+    {
+        int s = b[8] & 7;
+        bool closed = (s & 4) != 0;
+        if (!closed && (resumeBurst || closeHint))
+        {
+            bool returned = (s & ~stable & 3) != 0;
+            if (s != 0 && (closeHint || openingHint || returned))
+                session.Rearm();
+            resumeBurst = false;
+            closeHint = false;
+            openingHint = false;
+        }
+
+        bool change = stable != s;
         stable = s;
         if (MainDesk != null)
             MainDesk.Broadcast(b, s);
         bool start = session.Update(s, t);
         if (!Enabled)
             return;
+        if (previewAt >= 0 && start)
+        {
+            HideCard();
+            manualDemo = false;
+        }
+
         if (previewAt >= 0)
             return;
         if (!start && (!shown || closing) && !closed)
             return;
-        int[] vals = { b[11], b[10], b[9] };
+        int[] vals =
+        {
+            b[11],
+            b[10],
+            b[9]
+        };
         bool powerChange = stage.flags != (b[12] & 7);
         stage.flags = b[12] & 7;
         for (int j = 0; j < 3; j++)
@@ -398,6 +498,7 @@ partial class VivoPopup
             powerChange |= stage.power[j] != vals[j];
             stage.power[j] = vals[j];
         }
+
         if (replay)
         {
             if (start)
@@ -407,11 +508,13 @@ partial class VivoPopup
             shown = !closed;
             return;
         }
+
         if (start || (change && shown && !closing))
             Animate(s, t);
         if (powerChange && shown)
             stage.InvalidateVisual();
     }
+
     void HideCard()
     {
         timer.Interval = TimeSpan.FromMilliseconds(250);
@@ -427,35 +530,51 @@ partial class VivoPopup
         stage.right = new Motion();
         timer.Stop();
     }
+
     void Preview()
     {
         HideCard();
+        manualDemo = false;
         timer.Interval = TimeSpan.FromMilliseconds(15);
         timer.Start();
         previewAt = clock.Elapsed.TotalMilliseconds;
         step = 0;
         stage.demo = true;
         stage.flags = 0;
-        stage.power = new[] { 92, 87, 75 };
+        stage.power = new[]
+        {
+            85,
+            85,
+            97
+        };
     }
+
     void Tick(object sender, EventArgs ev)
     {
         double t = clock.Elapsed.TotalMilliseconds;
-        if (previewAt >= 0)
+        if (previewAt >= 0 && manualDemo && t >= demoDeadline)
+        {
+            HideCard();
+            return;
+        }
+
+        if (previewAt >= 0 && !manualDemo)
         {
             if (step < times.Length && t - previewAt >= times[step])
             {
                 Animate(sequence[step], t);
                 step++;
             }
+
             if (t - previewAt >= 8750)
             {
                 HideCard();
             }
         }
+
         if (!shown)
             return;
-        if (!stage.demo && !closing && (session.Expired(t) || t - last > 12000))
+        if (!stage.demo && !closing && ((session.Expired(t) && pendingMove == null) || t - last > 12000))
         {
             timer.Interval = TimeSpan.FromMilliseconds(15);
             session.Dismiss();
@@ -463,8 +582,10 @@ partial class VivoPopup
             closing = true;
             until = t + 400;
         }
+
         if (t <= until)
         {
+            win.Opacity = stage.card.At(t);
             stage.now = t;
             stage.InvalidateVisual();
         }
@@ -477,28 +598,47 @@ partial class VivoPopup
         }
         else if (stage.now < until)
         {
+            win.Opacity = stage.card.At(until);
             stage.now = until;
             stage.InvalidateVisual();
             if (!stage.demo)
                 timer.Interval = TimeSpan.FromMilliseconds(250);
         }
     }
+
     void Launch()
     {
-        win = new Window { Content = stage, Width = Stage.W, Height = Stage.H, AllowsTransparency = true, WindowStyle = WindowStyle.None, Background = Brushes.Transparent, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, ShowActivated = false, Topmost = true, WindowStartupLocation = WindowStartupLocation.Manual };
-        win.MouseLeftButtonDown += (s, e) => { if ((e.GetPosition(stage) - new Point(381, Artwork.Ready ? 49 : 199)).Length <= 21) HideCard(); };
-        win.MouseMove += (s, e) => { stage.Cursor = (e.GetPosition(stage) - new Point(381, Artwork.Ready ? 49 : 199)).Length <= 21 ? Cursors.Hand : Cursors.Arrow; };
-        win.KeyDown += (s, e) => { if (e.Key == Key.Escape) HideCard(); };
-        win.Closing += (s, e) => { if (!win.Dispatcher.HasShutdownStarted && !exiting) { e.Cancel = true; HideCard(); } };
+        SetupPopup();
+        win.KeyDown += (s, e) =>
+        {
+            if (e.Key == Key.Escape)
+                HideCard();
+        };
+        win.Closing += (s, e) =>
+        {
+            if (!win.Dispatcher.HasShutdownStarted && !exiting)
+            {
+                e.Cancel = true;
+                HideCard();
+            }
+        };
         icon = new Forms.NotifyIcon();
-        icon.Icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location);
+        icon.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
         icon.Text = "vivo 耳机助手 · 单击快捷设置，双击主界面";
         var menu = new Forms.ContextMenuStrip();
+        menu.Items.Add("固定快捷设置", null, (s, e) => MainDesk.OpenPinned());
         menu.Items.Add("打开 vivo 耳机助手", null, (s, e) => MainDesk.Reveal());
         menu.Items.Add("预览取放动画", null, (s, e) => Preview());
         menu.Items.Add("隐藏本次弹窗", null, (s, e) => HideCard());
-        menu.Items.Add("重新监听", null, (s, e) => { Restart(); });
-        menu.Items.Add("退出 vivo 耳机助手", null, (s, e) => { exiting = true; MainDesk.Quit(); });
+        menu.Items.Add("重新监听", null, (s, e) =>
+        {
+            Restart();
+        });
+        menu.Items.Add("退出 vivo 耳机助手", null, (s, e) =>
+        {
+            exiting = true;
+            MainDesk.Quit();
+        });
         icon.ContextMenuStrip = menu;
         HookTray();
         icon.Visible = true;
@@ -508,8 +648,20 @@ partial class VivoPopup
         {
             Listen();
         }
-        catch { ReadDevice(); }
-        Application.Current.Exit += (s, e) => { timer.Stop(); if (radio != null) radio.Stop(); icon.Visible = false; icon.Dispose(); };
+        catch
+        {
+            ReadDevice();
+        }
+
+        Application.Current.Exit += (s, e) =>
+        {
+            timer.Stop();
+            if (radio != null)
+                radio.Stop();
+            icon.Visible = false;
+            icon.Dispose();
+        };
     }
+
     bool exiting;
 }

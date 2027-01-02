@@ -6,11 +6,12 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Diagnostics;
+
 partial class Desk
 {
     bool selecting, changingVolume;
     Action syncVolume;
-    int exampleVolume = 50;
+    int exampleVolume = 34;
     DateTime nextVolume;
     void VolumeLine(Panel compact = null)
     {
@@ -24,16 +25,27 @@ partial class Desk
             Put(line, Txt("电脑音量", 14, fg, true), 1);
         var percent = Put(line, Txt("", 14, sub, true), 5);
         percent.HorizontalAlignment = HorizontalAlignment.Right;
-        var meter = new Grid { Height = 30, Cursor = Cursors.Hand, Background = Brushes.Transparent, Margin = M(6), ToolTip = "仅调节 Windows 当前默认的 vivo TWS 4 Hi-Fi 输出" };
+        var meter = new Grid
+        {
+            Height = 30,
+            Cursor = Cursors.Hand,
+            Background = Brushes.Transparent,
+            Margin = M(6),
+            ToolTip = "仅调节 Windows 当前默认的 vivo TWS 4 Hi-Fi 输出"
+        };
         Put(line, meter, 3);
-        Add(meter, Box(null, edge, 3)).Height = 5;
+        Add(meter, Box(null, dark ? "63688AB6" : "527991B0", 3)).Height = 5;
         var bar = Add(meter, Box(null, "2878F4", 3));
         bar.Height = 5;
         bar.HorizontalAlignment = HorizontalAlignment.Left;
         var ball = Add(meter, new System.Windows.Shapes.Ellipse { Width = 15, Height = 15, Fill = Brushes.White, Stroke = Paint("2878F4"), StrokeThickness = 3, HorizontalAlignment = HorizontalAlignment.Left });
         int current = preview ? exampleVolume : Endpoint.Volume();
-        var minus = Put(line, Btn(Glyph("\uE738", 13, sub), () => { }, null, 31), 2);
-        var plus = Put(line, Btn(Glyph("\uE710", 13, sub), () => { }, null, 31), 4);
+        var minus = Put(line, Btn(Glyph("\uE738", 13, sub), () =>
+        {
+        }, null, 31), 2);
+        var plus = Put(line, Btn(Glyph("\uE710", 13, sub), () =>
+        {
+        }, null, 31), 4);
         var gotoSound = Put(line, LabelBtn("选择耳机输出", () => Process.Start(new ProcessStartInfo("ms-settings:sound") { UseShellExecute = true })), 3);
         gotoSound.HorizontalAlignment = HorizontalAlignment.Right;
         Action show = () =>
@@ -57,34 +69,79 @@ partial class Desk
             else
                 current = Endpoint.Volume(val);
             show();
+            if (preview)
+            {
+                if (compact == null)
+                    quickDirty = true;
+                else
+                    refresh = true;
+            }
         };
         minus.Click += (s, e) => set(current - 2);
         plus.Click += (s, e) => set(current + 2);
+        line.PreviewMouseWheel += (s, e) =>
+        {
+            if (current >= 0)
+            {
+                set(current + 2 * Math.Sign(e.Delta));
+                e.Handled = true;
+            }
+        };
         meter.SizeChanged += (s, e) => show();
         Action<MouseEventArgs> move = e => set((int)Math.Round((e.GetPosition(meter).X - 7.5) * 100 / Math.Max(1, meter.ActualWidth - 15)));
-        meter.MouseLeftButtonDown += (s, e) => { changingVolume = true; meter.CaptureMouse(); move(e); };
-        meter.MouseMove += (s, e) => { if (meter.IsMouseCaptured && e.LeftButton == MouseButtonState.Pressed) move(e); };
+        meter.MouseLeftButtonDown += (s, e) =>
+        {
+            changingVolume = true;
+            meter.CaptureMouse();
+            move(e);
+        };
+        meter.MouseMove += (s, e) =>
+        {
+            if (meter.IsMouseCaptured && e.LeftButton == MouseButtonState.Pressed)
+                move(e);
+        };
         meter.MouseLeftButtonUp += (s, e) => meter.ReleaseMouseCapture();
         meter.LostMouseCapture += (s, e) => changingVolume = false;
-        Action sync = () => { if (!changingVolume && !preview) { int v = Endpoint.Volume(); if (v != current) { current = v; show(); } } };
+        Action sync = () =>
+        {
+            if (!changingVolume && !preview)
+            {
+                int v = Endpoint.Volume();
+                if (v != current)
+                {
+                    current = v;
+                    show();
+                }
+            }
+        };
         if (compact == null)
             syncVolume = sync;
         else
             syncQuickVolume = sync;
         show();
     }
+
     Button Choice(string[] choices, int index, Action<int> on, bool enabled)
     {
         var line = Col(-1, 18);
         Put(line, Txt(index < 0 ? "未读取" : choices[index], 13, fg, true), 0);
         Put(line, Glyph("\uE70D", 11, sub), 1);
-        var menu = new Popup { AllowsTransparency = true, StaysOpen = false, Placement = PlacementMode.Bottom, PopupAnimation = PopupAnimation.Fade };
-        var button = Btn(line, () => { menu.IsOpen = true; }, track, 36, 9);
+        var menu = new Popup
+        {
+            AllowsTransparency = true,
+            StaysOpen = false,
+            Placement = PlacementMode.Bottom,
+            PopupAnimation = PopupAnimation.Fade
+        };
+        var button = Btn(line, () =>
+        {
+            menu.IsOpen = true;
+        }, track, 36, 9);
         button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         button.Padding = M(12);
         menu.PlacementTarget = button;
         var list = Stack();
-        var container = Box(list, card, 12, 5, 5);
+        var container = Box(list, dark ? "202D42" : "F8FAFF", 12, 5, 5);
         container.Width = 190;
         container.BorderBrush = Paint(edge);
         container.BorderThickness = new Thickness(1);
@@ -96,15 +153,25 @@ partial class Desk
             if (i == index)
                 Put(row, Glyph("\uE73E", 12, accent), 0);
             Put(row, Txt(choices[i], 13, i == index ? accent : fg), 1);
-            var opt = Btn(row, () => { menu.IsOpen = false; if (j != index) on(j); }, i == index ? tint : null, 34);
+            var opt = Btn(row, () =>
+            {
+                menu.IsOpen = false;
+                if (j != index)
+                    on(j);
+            }, i == index ? tint : null, 34);
             opt.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             opt.MouseEnter += (s, e) => opt.Background = Paint(tint);
             opt.MouseLeave += (s, e) => opt.Background = Paint(j == index ? tint : null);
             Add(list, opt);
         }
+
         menu.Opened += (s, e) => selecting = true;
         menu.Closed += (s, e) => selecting = false;
-        menu.PreviewKeyDown += (s, e) => { if (e.Key == Key.Escape) menu.IsOpen = false; };
+        menu.PreviewKeyDown += (s, e) =>
+        {
+            if (e.Key == Key.Escape)
+                menu.IsOpen = false;
+        };
         button.Width = 180;
         button.IsEnabled = enabled;
         return button;

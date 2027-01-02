@@ -12,7 +12,9 @@ using Windows.Networking.Sockets;
 
 class Peer
 {
-    public string Name; public byte[] Addr; public bool Local, Connected;
+    public string Name;
+    public byte[] Addr;
+    public bool Local, Connected;
     public string Key
     {
         get
@@ -21,17 +23,42 @@ class Peer
         }
     }
 }
+
 class Wire : IDisposable
 {
+    public const int DeepCategory = 3;
     public const int ANC = 48, EQ = 24, Scene = 57, Game = 81, Slide = 6, Keys = 80, Double = 2, Hold = 0x3105, Triple = 0x3106, Dual = 76, Devices = 73, Battery = 7, Wear = 13;
-    public static readonly int[] Fields = { Battery, Wear, ANC, EQ, Scene, Game, Slide, Keys, Double, Hold, Triple, Dual, Devices };
+    public static readonly int[] Fields =
+    {
+        Battery,
+        Wear,
+        ANC,
+        EQ,
+        Scene,
+        Game,
+        Slide,
+        Keys,
+        Double,
+        Hold,
+        Triple,
+        Dual,
+        Devices
+    };
     public Action<int, byte[]> Changed;
     public Action<bool, string> Link;
     public Action<string> Done;
+    public Action<string> Refreshed;
+    public Action<int> Missing;
+    readonly HashSet<int> dirty = new HashSet<int>();
+    int syncRequested;
     public string local = "";
     public volatile bool live, ended, foreground = true;
-    BluetoothDevice device; StreamSocket socket; Stream input, output; readonly byte[] buf = new byte[4096];
-    List<byte> pending = new List<byte>(); Task<int> receive;
+    BluetoothDevice device;
+    StreamSocket socket;
+    Stream input, output;
+    readonly byte[] buf = new byte[4096];
+    List<byte> pending = new List<byte>();
+    Task<int> receive;
     public static List<Peer> DecodeDevices(byte[] v, string local)
     {
         var list = new List<Peer>();
@@ -50,8 +77,10 @@ class Wire : IDisposable
             list.Add(new Peer { Name = name, Addr = mac, Local = BitConverter.ToString(mac) == local, Connected = v[p + 9] > 0 });
             p += 11 + n;
         }
+
         return p == v.Length ? list : new List<Peer>();
     }
+
     public static byte[] Decode(byte[] f, out int key)
     {
         key = -1;
@@ -66,6 +95,7 @@ class Wire : IDisposable
             k = k * 256 + data[0];
             data = data.Skip(1).ToArray();
         }
+
         if (!Fields.Contains(k))
             return null;
         int size = k == Devices ? data.Length : k == Battery ? 4 : k == ANC ? 3 : (k == Scene || k == Keys || k == Double || k == Hold || k == Triple) ? 2 : 1;
@@ -74,6 +104,7 @@ class Wire : IDisposable
         key = k;
         return data;
     }
+
     public static byte[] Packet(int k, byte[] v)
     {
         bool write = v != null;
@@ -85,16 +116,29 @@ class Wire : IDisposable
             data.Add((byte)k);
             k >>= 8;
         }
+
         if (write)
             data.AddRange(v);
-        var packet = new List<byte> { 255, 3, 0, (byte)data.Count, 0, 27, (byte)(write ? 1 : 2), (byte)k };
+        var packet = new List<byte>
+        {
+            255,
+            3,
+            0,
+            (byte)data.Count,
+            0,
+            27,
+            (byte)(write ? 1 : 2),
+            (byte)k
+        };
         packet.AddRange(data);
         return packet.ToArray();
     }
+
     static Stream Wrap(string name, object stream)
     {
         return (Stream)typeof(WindowsRuntimeStreamExtensions).GetMethods().Single(m => m.Name == name && m.GetParameters().Length == 1).Invoke(null, new[] { stream });
     }
+
     static T Wait<T>(Windows.Foundation.IAsyncOperation<T> op)
     {
         var sw = Stopwatch.StartNew();
@@ -105,21 +149,21 @@ class Wire : IDisposable
                 op.Cancel();
                 throw new IOException();
             }
+
             Thread.Sleep(20);
         }
+
         return op.GetResults();
     }
+
     public void Open(string address)
     {
         if (String.IsNullOrEmpty(address))
             throw new Exception("请先在 Windows 中配对耳机");
         device = Wait(BluetoothDevice.FromBluetoothAddressAsync(Convert.ToUInt64(address, 16)));
-
-
         if (device == null || device.ConnectionStatus != BluetoothConnectionStatus.Connected)
             throw new Exception("请开盖并连接电脑");
         var lookup = Wait(device.GetRfcommServicesAsync(BluetoothCacheMode.Uncached));
-
         var services = lookup.Services.Where(s => s.ServiceId.Uuid == new Guid("00000837-d102-11e1-9b23-00025b00a5a5"));
         foreach (var svc in services)
         {
@@ -139,23 +183,33 @@ class Wire : IDisposable
                         task.Cancel();
                         throw new IOException();
                     }
+
                     Thread.Sleep(20);
                 }
+
                 task.GetResults();
                 input = Wrap("AsStreamForRead", socket.InputStream);
                 output = Wrap("AsStreamForWrite", socket.OutputStream);
                 return;
             }
-            catch { if (socket != null) socket.Dispose(); socket = null; }
+            catch
+            {
+                if (socket != null)
+                    socket.Dispose();
+                socket = null;
+            }
         }
+
         throw new Exception("耳机控制通道暂不可用");
     }
+
     void Send(int k, byte[] data)
     {
         var b = Packet(k, data);
         output.Write(b, 0, b.Length);
         output.Flush();
     }
+
     byte[] Frame(int timeout, bool idle = false)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -175,6 +229,7 @@ class Wire : IDisposable
                     return frame;
                 }
             }
+
             int left = timeout - (int)watch.ElapsedMilliseconds;
             if (left <= 0)
                 return null;
@@ -193,15 +248,56 @@ class Wire : IDisposable
                 throw new EndOfStreamException();
             pending.AddRange(new ArraySegment<byte>(buf, 0, count));
         }
+
         throw new IOException();
     }
+
+    // A write notification may carry just one side or mode. Only a full read
+    // can confirm a change or replace a cached setting.
+    public static int NotificationKey(byte[] f)
+    {
+        if (f.Length < 9 || f[4] != 0 || f[5] != 27 || f[8] != 0)
+            return -1;
+        if (f[6] == 130 && f[7] == 75)
+            return Devices;
+        if (f[6] != 129)
+            return -1;
+        int k = f[7];
+        if (k == 49 && f.Length > 9)
+            k = 0x3100 + f[9];
+        if (k == 74)
+            return Devices;
+        return Fields.Contains(k) ? k : -1;
+    }
+
     byte[] Parse(byte[] f, out int code)
     {
         byte[] b = Decode(f, out code);
         if (b != null)
+        {
+            dirty.Remove(code);
             Changed(code, b);
+        }
+        else
+        {
+            int k = NotificationKey(f);
+            if (k >= 0)
+                dirty.Add(k);
+            if (k == Dual)
+                dirty.Add(Devices);
+        }
+
         return b;
     }
+
+    void RefreshChanged()
+    {
+        int k = dirty.First();
+        dirty.Remove(k);
+        if (Query(k) == null)
+            Missing(k);
+    }
+
     byte[] Query(int key)
     {
         Send(key, null);
@@ -216,8 +312,10 @@ class Wire : IDisposable
             if (code == key)
                 return b;
         }
+
         return null;
     }
+
     public static byte[] BuildValue(int key, byte[] old, int slot, int val)
     {
         if (old == null)
@@ -226,6 +324,13 @@ class Wire : IDisposable
         switch (key)
         {
             case ANC:
+                if (slot == DeepCategory)
+                {
+                    b[0] = 0;
+                    if (b[1] != 2 && b[1] < 5)
+                        b[1] = 2;
+                }
+
                 if (slot == 0)
                     b[0] = (byte)val;
                 if (slot == 1)
@@ -233,11 +338,13 @@ class Wire : IDisposable
                     b[0] = 0;
                     b[1] = (byte)val;
                 }
+
                 if (slot == 2)
                 {
                     b[0] = 2;
                     b[2] = (byte)val;
                 }
+
                 if (b[0] > 2 || b[1] > 7 || b[2] < 1 || b[2] > 2)
                     throw new ArgumentException();
                 break;
@@ -265,8 +372,10 @@ class Wire : IDisposable
             default:
                 throw new ArgumentException();
         }
+
         return b;
     }
+
     public void Change(int key, int slot, int val, string peer)
     {
         if (key == Devices || key == Dual)
@@ -288,6 +397,7 @@ class Wire : IDisposable
                     throw new Exception("设备列表有变化，请刷新");
                 Send(74, me.Addr.Concat(new byte[] { 1 }).Concat(phone.Addr).Concat(new byte[] { (byte)val }).ToArray());
             }
+
             for (int i = 0; i < 12; i++)
             {
                 Thread.Sleep(700);
@@ -298,8 +408,10 @@ class Wire : IDisposable
                 if (key == Devices && current.Any(p => p.Key == peer && p.Connected == (val == 1)))
                     return;
             }
+
             throw new Exception("连接状态还未确认，请刷新");
         }
+
         byte[] old = Query(key);
         byte[] target = BuildValue(key, old, slot, val);
         if (old.SequenceEqual(target))
@@ -313,8 +425,10 @@ class Wire : IDisposable
                 return;
             Thread.Sleep(280);
         }
+
         throw new Exception("耳机未确认此设置，已保留回读值");
     }
+
     readonly AutoResetEvent signal = new AutoResetEvent(false);
     Action job;
     public bool Queue(Action work)
@@ -324,44 +438,58 @@ class Wire : IDisposable
         signal.Set();
         return true;
     }
+
     public volatile bool eco = true, auto = true, retry = true;
     volatile bool force, reset;
     public static int Gap(bool visible, bool save)
     {
         return visible ? 1500 : save ? 30000 : 6000;
     }
+
     public static int Delay(bool visible, bool save, int failures)
     {
         return visible || !save ? 5500 : failures < 2 ? 5500 : failures < 4 ? 15000 : 30000;
     }
+
     public void Wake()
     {
         signal.Set();
     }
+
     public void Resume()
     {
         reset = true;
         signal.Set();
     }
-    public void Refresh()
+
+    public void Refresh(bool manual = true)
     {
-        if (live)
-            Queue(() => Sync());
-        else
-        {
+        if (!live)
             force = true;
-            signal.Set();
-        }
+        else if (manual)
+            Interlocked.Exchange(ref syncRequested, 2);
+        else
+            Interlocked.CompareExchange(ref syncRequested, 1, 0);
+        signal.Set();
     }
-    void Sync()
+
+    void Sync(bool manual)
     {
+        int read = 0;
         foreach (int k in Fields)
         {
             if (ended)
                 return;
-            Query(k);
+            if (Query(k) != null)
+                read++;
+            else
+                Missing(k);
         }
+
+        if (manual || read < Fields.Length)
+            Refreshed(read == Fields.Length ? "已刷新全部设置" : read == 0 ? "刷新失败，耳机未响应" : "仅刷新了 " + read + "/" + Fields.Length + " 项，请重试");
     }
+
     void Close()
     {
         live = false;
@@ -370,18 +498,27 @@ class Wire : IDisposable
             if (socket != null)
                 socket.Dispose();
         }
-        catch { }
+        catch
+        {
+        }
+
         try
         {
             if (device != null)
                 device.Dispose();
         }
-        catch { }
+        catch
+        {
+        }
+
         socket = null;
         device = null;
         pending.Clear();
         receive = null;
+        dirty.Clear();
+        Interlocked.Exchange(ref syncRequested, 0);
     }
+
     public void Start(Func<string> addr)
     {
         var th = new Thread(() =>
@@ -396,6 +533,7 @@ class Wire : IDisposable
                     signal.WaitOne();
                     continue;
                 }
+
                 force = false;
                 reset = false;
                 try
@@ -408,7 +546,7 @@ class Wire : IDisposable
                     once = true;
                     failures = 0;
                     Link(true, "已连接");
-                    Sync();
+                    Sync(false);
                     int index = 0;
                     int misses = 0;
                     var lastPoll = Stopwatch.StartNew();
@@ -424,8 +562,17 @@ class Wire : IDisposable
                                 j();
                                 Done("已从耳机确认");
                             }
-                            catch (Exception ex) { Done(ex.GetType() == typeof(Exception) ? ex.Message : "操作未确认，请重试"); if (ex is IOException) throw; }
+                            catch (Exception ex)
+                            {
+                                Done(ex.GetType() == typeof(Exception) ? ex.Message : "操作未确认，请重试");
+                                if (ex is IOException)
+                                    throw;
+                            }
                         }
+
+                        int request = Interlocked.Exchange(ref syncRequested, 0);
+                        if (request != 0)
+                            Sync(request == 2);
                         if (lastPoll.ElapsedMilliseconds >= Gap(foreground, eco))
                         {
                             int k = eco && !foreground ? Battery : Fields[index++ % Fields.Length];
@@ -437,14 +584,31 @@ class Wire : IDisposable
                                 throw new IOException();
                             lastPoll.Restart();
                         }
+
+                        if (dirty.Count > 0)
+                        {
+                            RefreshChanged();
+                            continue;
+                        }
+
                         var f = Frame(Math.Max(1, Gap(foreground, eco) - (int)lastPoll.ElapsedMilliseconds), true);
                         int c;
                         if (f != null)
                             Parse(f, out c);
                     }
                 }
-                catch (Exception e) { if (!ended) Link(false, e.GetType() == typeof(Exception) ? e.Message : "等待蓝牙连接"); }
-                finally { Close(); if (Interlocked.Exchange(ref job, null) != null) Done("连接已断开"); }
+                catch (Exception e)
+                {
+                    if (!ended)
+                        Link(false, e.GetType() == typeof(Exception) ? e.Message : "等待蓝牙连接");
+                }
+                finally
+                {
+                    Close();
+                    if (Interlocked.Exchange(ref job, null) != null)
+                        Done("连接已断开");
+                }
+
                 if (!ended && !force && !reset && (once ? retry : auto))
                     signal.WaitOne(Delay(foreground, eco, ++failures));
             }
@@ -452,6 +616,7 @@ class Wire : IDisposable
         th.IsBackground = true;
         th.Start();
     }
+
     public void Dispose()
     {
         ended = true;
@@ -461,6 +626,8 @@ class Wire : IDisposable
             if (socket != null)
                 socket.Dispose();
         }
-        catch { }
+        catch
+        {
+        }
     }
 }

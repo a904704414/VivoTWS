@@ -1,101 +1,87 @@
 # VivoTWS · vivo 耳机助手
 
-**简体中文** · [English](README.en.md)　｜　[下载 v0.1.0 预览版](https://github.com/a904704414/VivoTWS/releases/tag/v0.1.0) · [反馈问题](https://github.com/a904704414/VivoTWS/issues)
+**简体中文** · [English](README.en.md)　|　[下载 v0.2.0 预览版](https://github.com/a904704414/VivoTWS/releases/tag/v0.2.0) · [反馈问题](https://github.com/a904704414/VivoTWS/issues)
 
-在 Windows 上查看 **vivo TWS 4 Hi-Fi** 的左右耳电量、切换降噪和音效、设置耳机柄手势。单击托盘图标就能打开快捷面板。应用直接通过本机蓝牙与耳机通信，无需 ADB、手机中转或额外蓝牙驱动。
+在 Windows 上直接管理 **vivo TWS 4 Hi-Fi**。开盖看左右耳和充电盒电量，单击托盘切换降噪，播放音乐时也能调整 DeepX 和空间音效。使用 Windows 自带蓝牙驱动，无需手机中转或 ADB。
 
-独立开发的非官方工具。当前界面为简体中文，单文件 EXE 已内嵌经典原版耳机和充电盒图片，无需额外下载或导入。截图使用离线预览数据。
-
-![设备概览，显示左右耳、充电盒、噪声控制和游戏低延时开关](docs/overview-d1f76d9c4b.png)
-
-## 先看兼容性
-
-| 项目 | v0.1.0 验证范围 |
-| --- | --- |
-| 耳机 | vivo TWS 4 Hi-Fi，广播型号 128。标准版、其他配色编号及其他型号未验证 |
-| 电脑 | Windows 11 x64、.NET Framework 4.8、支持经典蓝牙和 BLE 的适配器 |
-| 配对 | Windows 蓝牙列表中仅有一副名称为 `vivo TWS 4 Hi-Fi` 的目标耳机 |
-| 双连接 | 可查看耳机的设备列表。主动断开与重连目前只开放给已验证名称 `vivo X90 Pro Plus` 的手机 |
+![设备概览，显示耳机、充电盒、三路电量、降噪场景和音量](docs/overview-3b20aa5d11.png)
 
 ## 快速上手
 
-1. [直接下载 VivoTWS.exe](https://github.com/a904704414/VivoTWS/releases/download/v0.1.0/VivoTWS.exe)，或[下载含双语说明和许可证的 ZIP](https://github.com/a904704414/VivoTWS/releases/download/v0.1.0/VivoTWS-v0.1.0-win-x64.zip)。请将程序放入固定目录。预览版未签名，两种文件均可用 [SHA256SUMS.txt](https://github.com/a904704414/VivoTWS/releases/download/v0.1.0/SHA256SUMS.txt) 核验。
-2. 在 Windows「设置 → 蓝牙和设备」配对耳机并连接。启动 `VivoTWS.exe`，等待读取。没有耳机时可点击左下角「离线预览」。
-3. 开盖后，左右耳和充电盒电量会随广播更新。充电盒没有上报时显示「—」，可以将两耳放回、合盖后再开盖。
-4. 单击托盘图标打开快捷设置，双击打开主窗口，右键可退出。默认关闭窗口后继续在托盘运行。登录自启由用户选择，启用后请勿移动程序。
+1. 下载 [单文件 EXE](https://github.com/a904704414/VivoTWS/releases/download/v0.2.0/VivoTWS.exe) 或 [便携 ZIP](https://github.com/a904704414/VivoTWS/releases/download/v0.2.0/VivoTWS-v0.2.0-win-x64.zip)。两者都已内嵌经典主题。程序未签名，可用 [SHA256SUMS.txt](https://github.com/a904704414/VivoTWS/releases/download/v0.2.0/SHA256SUMS.txt) 校验。
+2. 在 Windows「蓝牙和设备」中配对并连接耳机。保持设备名称为 `vivo TWS 4 Hi-Fi`，将程序放在固定目录后运行。
+3. 没有耳机时，点左下角「离线预览」即可体验界面。此时耳机和音量均为模拟数据，偏好设置仍会保存在电脑上。
 
-### 能控制什么
+从旧版升级时，先从托盘退出旧程序，再在原位置替换 EXE。保留原路径可继续使用已有的登录自启设置。
 
-| 页面 | 功能 |
-| --- | --- |
-| 设备概览 | 电量、充电、佩戴和入盒状态。当前默认输出为目标耳机时可调 Windows 音量 |
-| 噪声控制 | 关闭、标准通透、人声增强、自动、轻度、常规、深度降噪，以及通用、飞机、地铁、公交场景 |
-| 声音效果 | DeepX 五种音效、3D 全景音频五种场景、游戏低延时开关 |
-| 快捷操作 | 单次按压与来电开关、左右耳独立双捏和三捏、长按循环、滑动调节音量 |
-| 双连接管理 | 查看连接状态、切换双连接、管理受支持的手机。关闭双连接会断开手机 |
-| 偏好设置 | 开盖弹窗、托盘电量、低电量提醒、登录自启、后台节能、浅色与深色外观 |
+## v0.2.0 的交互变化
 
-## 界面与操作
+**开盖弹窗**出现在鼠标所在屏幕的右下角，避开任务栏。取出或放回任一只耳机后重新计时，约 5 秒后淡出。合盖立即开始收起。手动关闭后，同轮开盖不会反复弹出。充电盒未上报电量时显示「—」，可放回耳机再开盖查看。
 
-### 开盖弹窗与托盘
+**快捷设置**有两种打开方式。单击托盘图标临时查看，点面板外部收起。主窗口右上角的「快捷设置」可固定显示，适合连续调节。双击托盘图标打开主窗口，右键可退出。
 
-弹窗采用原版产品图片，动画时序由 VivoTWS 编排。下图用演示数据展示开盖、逐只取出、放回和合盖。实际使用时，动画跟随耳机广播变化。托盘图标显示左右耳中较低的有效电量。
-
-| 开盖弹窗 · 模拟取放 | 单击托盘 · 快捷设置 |
+| 开盖与逐只取放 | 托盘快捷设置 |
 | :---: | :---: |
-| ![开盖、左右耳取放、合盖与三路电量](docs/case-2040e18dc7.gif) | <img src="docs/quick-8dd5475780.png" width="300" alt="托盘快捷面板，包含音效、降噪和音量控制"> |
+| ![经典主题开盖和耳机取放演示](docs/case-e6e6932428.gif) | <img src="docs/quick-1eefd56b9c.png" width="300" alt="快捷面板中的降噪、音效和音量"> |
+
+「预览开盖」会自动播放演示，也可以点击电量环模拟取放和合盖。实际连接时，弹窗动画由耳机广播驱动。本文截图和动图均使用模拟数据及示例背景，玻璃效果会随桌面和系统设置变化。
 
 ### 声音与手势
 
-可在声音效果页切换 DeepX 预设和空间场景。快捷操作页将左右耳并排列出，方便分别设置捏两下、捏三下和长按。
-
-| DeepX 与空间音效 | 左右耳手势和滑动 |
+| 声音效果 | 快捷操作 |
 | :---: | :---: |
-| ![声音效果和游戏低延时](docs/audio-785a6ffb39.png) | ![左右耳快捷操作设置](docs/gestures-be6d44c17c.png) |
+| ![DeepX 波形和五个空间场景](docs/audio-8534d8537f.png) | ![左右耳独立手势及通话开关](docs/gestures-bc3f34991a.png) |
+
+- **降噪与通透**　可选自动、轻度、常规、深度，以及标准通透和人声增强。深度支持通用、飞机、地铁、公交。实验性均衡降噪已验证读写，独立听感尚未确认。
+- **音效与音量**　DeepX 和 3D 全景音频各有五种预设。波形图用于区分预设。游戏低延时可切换，实际延迟未测量。默认音频输出为目标耳机时，可拖动滑块或在音量区域滚动鼠标调节。
+- **手势**　左右耳可分别设置双捏、三捏、长按循环和滑动音量。双捏、三捏提供上一首、下一首和无。手机端专用动作不会被自动覆盖。还可控制单捏播放、接听和双捏拒接。
+- **状态同步**　收到手机端设置变更通知后重新读取对应项目。若部分查询超时，界面显示刷新结果，缺失值等待重新读取。
 
 <details>
-<summary>展开查看四个托盘子菜单</summary>
+<summary>查看快捷面板的降噪、通透和音效状态</summary>
 
-| 降噪效果 | 通透效果 |
-| :---: | :---: |
-| ![降噪强度和深度场景](docs/anc-dc4b164880.png) | ![标准通透和人声增强](docs/transparency-c723358263.png) |
-| **DeepX 音效** | **3D 全景音频** |
-| ![五种音效预设](docs/deepx-9428c736cc.png) | ![五种空间场景和关闭选项](docs/spatial-d7745c225e.png) |
+| 深度降噪 | 人声增强 | DeepX | 3D 全景音频 |
+| :---: | :---: | :---: | :---: |
+| ![飞机场景](docs/anc-a0382e36a7.png) | ![通透模式](docs/transparency-de4918ed5b.png) | ![DeepX](docs/deepx-ee59adc696.png) | ![录音棚](docs/spatial-87a5163b2a.png) |
 
 </details>
 
-### 连接与偏好设置
+<details>
+<summary>查看深色模式、双连接和偏好设置</summary>
 
-| 双连接管理 | 深色界面 |
+| 深色概览 | 双连接管理 |
 | :---: | :---: |
-| ![离线预览中的配对设备列表](docs/multipoint-32259f0b8f.png) | ![深色设备概览](docs/dark-9c1cfe37d1.png) |
+| ![深色概览](docs/dark-8974eaf023.png) | ![配对设备示例](docs/multipoint-4c26bb1c26.png) |
 | **启动与后台** | **电量与外观** |
-| ![登录自启、唤醒和后台节能](docs/startup-39bf4afdf0.png) | ![低电量提醒、开盖弹窗和外观](docs/alerts-2a59a8adab.png) |
+| ![托盘、启动与节能](docs/startup-af932fc6bf.png) | ![提醒、主题和材质](docs/alerts-d061650c6b.png) |
 
-**实际使用边界**　均衡降噪为实验项，仅确认参数可读写。游戏低延时尚无实际延迟测量。蓝心小V、翻译和通话动作依赖设备支持，未完整实测。部分更改需重新进入手机设置页才能看到。程序不提供查找耳机或固件升级。
+</details>
 
-### 可选的本地素材导入
+## 兼容性与限制
 
-直接运行 EXE 就有经典动画。若要使用已有的兼容 ZIP，在「偏好设置 → 电量与外观 → 导入 ZIP」中选择文件。程序只读取需要的图片，含 WebP 的输入需系统支持 WebP 解码。导入的 PNG 缓存在 `%LOCALAPPDATA%\VivoTWS\classic-images.zip`，下次启动优先加载。可在同一页预览弹窗。
+- 在 Windows 11 x64、.NET Framework 4.8、支持经典蓝牙和 BLE 的适配器上验证。已测试耳机广播型号 128、固件 V2.60.1。标准版和其他型号、固件尚未验证。请只配对一副同名目标耳机。
+- 双连接页显示耳机返回的配对设备列表。主动断开与重连仅开放给名称匹配的 `vivo X90 Pro Plus`。关闭双连接会断开手机。若无法确认当前电脑或出现其他活动连接，程序会拦截相关操作。
+- 主窗口支持 Acrylic 毛玻璃和 Mica 云母，主题可跟随系统。若系统不支持相应材质，显示效果可能不同。托盘可显示左右耳较低的有效电量，支持低电量提醒和后台节能。
+- 本版不更换驱动，也不提供 LDAC、aptX 编码切换或固件刷写。
 
-## 隐私与退出
+## 本地数据和素材
 
-应用在本机读取 Windows 配对记录、匹配的 BLE 广播和耳机返回的设备列表，通过 RFCOMM 发送设置。无需账号，不上传设备资料。真实模式下更改的设置会写入耳机；离线预览模拟耳机和音量控件，本机偏好仍会保存。
+应用在本机读取配对记录、耳机广播和耳机返回的设备列表，通过蓝牙控制通道读写设置。无需账号，不上传设备数据。默认关闭主窗口后保留托盘。偏好位于 `HKCU\Software\VivoTWSLocal`，登录自启由用户选择。卸载前先关闭自启、从托盘退出，再删除程序文件。
 
-偏好保存在 `HKCU\Software\VivoTWSLocal`。开启自启会在当前用户 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 中登记 `VivoTWS`。移除前先取消自启，再从托盘退出并删除程序目录。恢复默认设置不会清除耳机配对信息。
+可在「偏好设置 → 电量与外观 → 导入 ZIP」导入兼容素材。缓存位于 `%LOCALAPPDATA%\VivoTWS\classic-images.zip`，优先于内嵌图片。含 WebP 的输入需要系统支持 WebP 解码。
 
-遇到无法连接时，请先退出其他同类控制工具，检查 Windows 中的耳机名称，再点击刷新。提交问题时请说明系统版本、耳机型号、固件版本与复现步骤。请遮挡蓝牙地址、序列号、设备名称和位置等私人信息。
+连接失败时，请检查配对名称、退出其他控制程序，再点刷新。反馈问题时请说明系统、型号、固件和复现步骤，遮挡蓝牙地址、设备名称、序列号等私人信息。
 
 ## 从源码构建
 
-需要 Windows x64、.NET Framework 4.8 Developer Pack 和 Windows 自带的 WinMetadata。使用 64 位 PowerShell 在仓库根目录执行，无需下载 NuGet 包。
+使用 Windows x64、.NET Framework 4.8 Developer Pack 和系统 WinMetadata。在仓库根目录运行 64 位 PowerShell：
 
 ```powershell
-.\build.ps1 -Test
+.\build.ps1 -Test -Screenshots
 ```
 
-产物位于 `bin\VivoTWS.exe`。加 `-NoAssets` 可编译不内嵌图片的版本。添加 `-Screenshots` 可渲染预览。测试覆盖协议编码、弹窗状态、快捷面板和偏好逻辑，使用合成数据。构建与测试不会更改耳机设置。详见 [构建脚本](build.ps1)、[协议实现](src/Wire.cs) 和 [测试](tests)。
+生成 `bin\VivoTWS.exe` 和离线截图。测试使用合成数据，部分测试会短暂显示窗口。可用 `-NoAssets` 构建不内嵌素材的版本。参见[构建脚本](https://github.com/a904704414/VivoTWS/blob/v0.2.0/build.ps1)、[协议实现](https://github.com/a904704414/VivoTWS/blob/v0.2.0/src/Wire.cs)和[测试](https://github.com/a904704414/VivoTWS/tree/v0.2.0/tests)。
 
 ## 许可与致谢
 
-按 [GNU GPL 第 3 版](LICENSE)（GPL-3.0-only）发布。界面交互参考了 [wair-pods](https://github.com/Yurcek/wair-pods)。本项目与 vivo 无隶属关系，产品名称仅用于说明兼容性。GPL-3.0-only 适用于项目代码。内嵌图片来自 vivo TWS 4 Hi-Fi 经典主题，权利归各自权利人所有。详见[素材说明](assets/README.md)。
+独立开发的非官方工具，与 vivo 无隶属关系。代码采用 [GPL-3.0-only](LICENSE)。界面与托盘交互参考了 [wair-pods](https://github.com/Yurcek/wair-pods) 和 [super-airpods](https://github.com/Liu223344/super-airpods)。经典主题图片来自 vivo，权利归原权利人所有，代码许可证不涵盖这些图片。详见[素材说明](assets/README.md)。
